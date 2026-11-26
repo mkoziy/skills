@@ -1,29 +1,29 @@
 # Custom Rules for mkz-exec
 
-Custom rules let you inject project-specific or personal conventions into the exec workflow. Rules are free-form markdown loaded at skill invocation time and applied as additional instructions alongside the skill's built-in behavior.
+Custom rules let you add project-specific or personal conventions to the exec workflow. Rules are free-form markdown. The skill loads them when it starts, and applies them as additional instructions together with its built-in behavior.
 
 ## File Locations
 
-Two levels, checked in order (first-found-wins, never merged):
+There are two levels. The skill examines them in this order (the first file found wins, and the files are never merged):
 
 1. **Project-level**: `.claude/planning-rules.md` in the current working directory
-2. **User-level**: `$CLAUDE_PLUGIN_DATA/planning-rules.md` — only available when this skill is installed via a Claude Code plugin marketplace; not set when installed standalone (e.g. via `npx skills add`), in which case only the project level applies
+2. **User-level**: `$CLAUDE_PLUGIN_DATA/planning-rules.md` — this level is available only when you install this skill through a Claude Code plugin marketplace. A standalone installation (e.g. via `npx skills add`) does not set it. In that case, only the project level applies
 
-When both non-empty files exist, only the project-level file is used. Empty files are treated as absent and fall through to the next level.
+When both files exist and are not empty, the skill uses only the project-level file. The skill treats an empty file as absent and goes to the next level.
 
 ## Resolution
 
-`mkz-exec` runs `scripts/resolve-rules.sh planning-rules.md` via Bash at startup. It falls back to the `$CLAUDE_PLUGIN_DATA` env var for the user-level tier if set, otherwise skips straight to project-level / empty. Outputs the first file found (project, then user) or empty output if neither exists.
+At startup, `mkz-exec` uses Bash to run `scripts/resolve-rules.sh planning-rules.md`. If the `$CLAUDE_PLUGIN_DATA` env var is set, the script uses it for the user-level tier. If it is not set, the script uses only the project level, or gives empty output. The script outputs the first file that it finds (project, then user). If neither file exists, the output is empty.
 
 ## Managing Rules
 
-Ask mkz-exec to manage rules:
+To manage rules, give one of these requests to mkz-exec:
 
-- **show rules** — displays current rules and which level they came from
+- **show rules** — shows the current rules and the level that they came from
 - **add/update project rules** — writes to `.claude/planning-rules.md`
-- **add/update user rules** — writes to `$CLAUDE_PLUGIN_DATA/planning-rules.md` (requires plugin marketplace install)
+- **add/update user rules** — writes to `$CLAUDE_PLUGIN_DATA/planning-rules.md` (this requires a plugin marketplace installation)
 - **clear project rules** — deletes `.claude/planning-rules.md`
-- **clear user rules** — deletes `$CLAUDE_PLUGIN_DATA/planning-rules.md` (requires plugin marketplace install)
+- **clear user rules** — deletes `$CLAUDE_PLUGIN_DATA/planning-rules.md` (this requires a plugin marketplace installation)
 
 ## Example Content
 
@@ -44,6 +44,6 @@ Ask mkz-exec to manage rules:
 
 ## How Rules Apply
 
-- **mkz-exec**: rules propagate to task subagents via the `USER_RULES` placeholder in task prompts
+- **mkz-exec**: the rules go to the task subagents through the `USER_RULES` placeholder in task prompts
 
-Rules supplement built-in instructions — they never replace them.
+Rules add to the built-in instructions. They never replace them.

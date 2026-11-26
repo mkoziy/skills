@@ -1,26 +1,26 @@
 ---
 name: mkz-txt-copy
-description: Copy generated text content to clipboard. Use when user asks to "copy this", "copy to clipboard", "save to clipboard", or after creating emails, messages, letters, or other text content that needs to be shared.
+description: Copy generated text content to the clipboard. Use when the user asks to "copy this", "copy to clipboard", "save to clipboard", or after you create emails, messages, letters, or other text content that the user must share.
 allowed-tools: Bash
 disable-model-invocation: true
 ---
 
 # Copy Text to Clipboard
 
-Copy generated text content to clipboard via a timestamped temp file.
+Copy generated text content to the clipboard through a timestamped temp file.
 
 ## Activation Triggers
 
 - "copy this", "copy to clipboard", "save to clipboard"
 - "copy the email", "copy the message", "copy the letter"
-- After generating text content when user indicates they want to use it
+- After you generate text content, when the user shows that they want to use it
 - "I need to paste this", "put it in clipboard"
 
 ## Workflow
 
-1. Identify the text content to copy (from recent generation or user-specified)
+1. Identify the text content to copy (recently generated, or specified by the user).
 
-2. Write to timestamped temp file:
+2. Write it to a timestamped temp file:
 ```bash
 tmpfile="/tmp/claude-txt-copy-$(date +%s).txt"
 cat > "$tmpfile" << 'EOF'
@@ -28,7 +28,7 @@ cat > "$tmpfile" << 'EOF'
 EOF
 ```
 
-3. Copy to clipboard and remove temp file:
+3. Copy it to the clipboard and remove the temp file:
 ```bash
 if [[ "$OSTYPE" == "darwin"* ]]; then
     pbcopy < "$tmpfile"
@@ -42,10 +42,10 @@ fi
 rm -f "$tmpfile"
 ```
 
-4. Confirm to user: "Copied to clipboard (N characters)"
+4. Tell the user: "Copied to clipboard (N characters)"
 
 ## Notes
 
-- Use `cat` with heredoc and single-quoted EOF to preserve exact content
-- Temp file uses timestamp to avoid collisions across invocations
-- Temp file is removed after clipboard copy
+- Use `cat` with a heredoc and a single-quoted EOF to keep the exact content.
+- The temp file name has a timestamp, so that two invocations do not use the same file.
+- The script removes the temp file after the clipboard copy.

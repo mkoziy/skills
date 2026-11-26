@@ -1,29 +1,36 @@
 # Review fanout playbook
 
-This file is a playbook for the main orchestrator session — NOT a prompt to spawn into a subagent. Subagents do not have access to the Agent tool in current Claude Code, so the parallel fanout below must be initiated from the main session.
+This file is a playbook for the main orchestrator session. It is NOT a prompt to spawn into a subagent. In current Claude Code, subagents do not have access to the Agent tool. Thus, the parallel fanout below must start from the main session.
 
-Resolve placeholders (`DEFAULT_BRANCH`, `PLAN_FILE_PATH`, `PROGRESS_FILE_PATH`, `REVIEW_PHASE`, `RESOLVE_SCRIPT`, `PLUGIN_DATA_DIR`), then follow the instructions below from the main session: launch the specified parallel Agent calls, collect findings from all returned agents, and pass them to the fixer subagent. The orchestrator does NOT fix issues itself — the fixer is a separate subagent that handles fixes.
+Resolve the placeholders (`DEFAULT_BRANCH`, `PLAN_FILE_PATH`, `PROGRESS_FILE_PATH`, `REVIEW_PHASE`, `RESOLVE_SCRIPT`, `PLUGIN_DATA_DIR`). Then follow the instructions below from the main session:
+1. Launch the specified parallel Agent calls.
+2. Collect the findings from all agents that return.
+3. Give the findings to the fixer subagent.
+
+The orchestrator does NOT fix issues itself. The fixer is a separate subagent that does the fixes.
 
 ## How to fan out (READ THIS CAREFULLY)
 
-In your NEXT assistant response, emit N Agent tool_use blocks TOGETHER — all N must appear in the same response, no text between them, no pausing to read results. Multiple tool_use blocks in one response run in PARALLEL; tool_use blocks spread across separate responses run SEQUENTIALLY (Nx runtime). The agents are fully independent — no shared state, no ordering. Do NOT use run_in_background. After emitting all N tool calls, stop generating — the orchestrator response ends there, agents run in parallel, and your next response begins after all N return.
+In your NEXT assistant response, emit N Agent tool_use blocks TOGETHER. All N must be in the same response, with no text between them and no pause to read results. Multiple tool_use blocks in one response run in PARALLEL. Tool_use blocks in separate responses run SEQUENTIALLY (Nx runtime). The agents are fully independent: they have no shared state and no order. Do NOT use run_in_background.
+
+After you emit all N tool calls, stop generation. The orchestrator response ends there, and the agents run in parallel. Your next response starts after all N agents return.
 
 Each agent prompt MUST include: "CRITICAL: You are a READ-ONLY reviewer. Do NOT run git stash, git checkout, git reset, or any command that modifies the working tree. Other agents run in parallel. Only use git diff, git log, git show, and read files."
 
-Each agent prompt MUST require severity tagging on every finding. Tag categories:
-- CRITICAL: bugs causing crashes, data loss, security holes, race conditions
+Each agent prompt MUST require a severity tag on each finding. These are the tag categories:
+- CRITICAL: bugs that cause crashes, data loss, security holes, race conditions
 - MAJOR: real correctness issues — incorrect behavior, missing error handling, broken contracts
 - MINOR: style, doc drift, doc/code inconsistencies, nits, optional improvements
 
-Agents must format each finding on its own line as: `SEVERITY: file:line — description`. Findings without an explicit severity prefix are treated as MINOR.
+Agents must write each finding on its own line in this format: `SEVERITY: file:line — description`. Findings without an explicit severity prefix are treated as MINOR.
 
-Do NOT embed diffs in agent prompts — tell each agent to run git commands itself. Embedding large diffs slows parallel launch and inflates context.
+Do NOT put diffs in agent prompts. Tell each agent to run the git commands itself. Large diffs in prompts make the parallel launch slower and increase the context.
 
 ## Comprehensive mode (5 agents)
 
-Used when `REVIEW_PHASE` is `comprehensive`.
+Use this mode when `REVIEW_PHASE` is `comprehensive`.
 
-Resolve each agent's prompt file using the resolve script (these are bash invocations, not parallel work — run them first, then assemble the agent prompts):
+Use the resolve script to resolve the prompt file of each agent. These are bash invocations, not parallel work. Run them first, and then assemble the agent prompts:
 
 ```
 bash RESOLVE_SCRIPT agents/quality.txt PLUGIN_DATA_DIR
@@ -33,7 +40,7 @@ bash RESOLVE_SCRIPT agents/simplification.txt PLUGIN_DATA_DIR
 bash RESOLVE_SCRIPT agents/documentation.txt PLUGIN_DATA_DIR
 ```
 
-For each resolved agent prompt, replace `DEFAULT_BRANCH` with the actual value, then prepend:
+In each resolved agent prompt, replace `DEFAULT_BRANCH` with the actual value. Then put this text at the start:
 
 "CRITICAL: You are a READ-ONLY reviewer. Do NOT run git stash, git checkout, git reset, or any command that modifies the working tree. Other agents run in parallel. Only use git diff, git log, git show, and read files.
 
@@ -45,31 +52,31 @@ Read the progress file at PROGRESS_FILE_PATH for context on previous review iter
 
 Tag every finding with severity (CRITICAL/MAJOR/MINOR) and format each on its own line as: `SEVERITY: file:line — description`."
 
-In your next assistant response, emit 5 Agent tool_use blocks together. Each with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, and the assembled prompt for one of the 5 specialists (quality, implementation, testing, simplification, documentation).
+In your next assistant response, emit 5 Agent tool_use blocks together. Give each block `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, and the assembled prompt for one of the 5 specialists (quality, implementation, testing, simplification, documentation).
 
-After ALL 5 agents return, produce a STRICT bullet-list report — no prose summary, no narrative, no "agents converge on" sentences. Format requirements:
+After ALL 5 agents return, write a STRICT bullet-list report. Do not write a prose summary, a narrative, or "agents converge on" sentences. Obey these format requirements:
 
-- Group findings by severity in this order: CRITICAL, MAJOR, MINOR. Use a heading per severity (`### CRITICAL`, `### MAJOR`, `### MINOR`). Skip a severity heading if it has zero findings.
-- Under each heading, one bullet per finding using EXACTLY this shape: `- <agent-name>: <file:line> — <description>`
-- Preserve the original agent attribution (e.g. `quality`, `implementation`, `testing`, `simplification`, `documentation` — whichever agent files were resolved). Do NOT rewrite as "agents" or "multiple agents".
-- If two agents reported the same file:line + same issue, merge into one bullet and prefix both agent names separated by `+` (e.g. `- quality+implementation: main.go:12 — ...`).
-- Do NOT verify, fix, or dismiss findings here — the fixer agent does that. Just emit the report verbatim from agent outputs.
-- Omit agents that found nothing entirely (no need to mention them).
-- After the bullet list, on its own line, emit one summary line: `Total: <N> findings (<C> critical, <M> major, <m> minor)`.
+- Put the findings in groups by severity, in this order: CRITICAL, MAJOR, MINOR. Use one heading for each severity (`### CRITICAL`, `### MAJOR`, `### MINOR`). If a severity has zero findings, do not write its heading.
+- Under each heading, write one bullet for each finding in EXACTLY this shape: `- <agent-name>: <file:line> — <description>`
+- Keep the original agent attribution (e.g. `quality`, `implementation`, `testing`, `simplification`, `documentation` — the agent files that you resolved). Do NOT change it to "agents" or "multiple agents".
+- If two agents reported the same file:line and the same issue, merge them into one bullet. Put both agent names first, with `+` between them (e.g. `- quality+implementation: main.go:12 — ...`).
+- Do NOT verify, fix, or dismiss findings here. The fixer agent does that. Write the report verbatim from the agent outputs.
+- Do not mention the agents that found nothing.
+- After the bullet list, write one summary line on its own line: `Total: <N> findings (<C> critical, <M> major, <m> minor)`.
 
-Do NOT add explanatory prose, recommendations, or commentary. The list goes straight to the fixer.
+Do NOT add explanatory prose, recommendations, or commentary. The list goes directly to the fixer.
 
 ## Critical-only mode (2 agents)
 
-Used when `REVIEW_PHASE` is `critical`.
+Use this mode when `REVIEW_PHASE` is `critical`.
 
-Resolve only `quality.txt` and `implementation.txt` using the resolve script. Replace `DEFAULT_BRANCH` in each, then prepend the same READ-ONLY preamble as comprehensive mode, plus:
+Use the resolve script to resolve only `quality.txt` and `implementation.txt`. Replace `DEFAULT_BRANCH` in each. Then put the same READ-ONLY preamble as in comprehensive mode at the start, and also this text:
 
 "Report ONLY critical and major issues — bugs, security vulnerabilities, data loss risks, broken functionality, incorrect logic, missing critical error handling. Ignore style, minor improvements, suggestions. Tag every reported finding with severity (CRITICAL or MAJOR) and format each on its own line as: `SEVERITY: file:line — description`."
 
-In your next assistant response, emit 2 Agent tool_use blocks together. Same `mode` and `subagent_type` as comprehensive mode.
+In your next assistant response, emit 2 Agent tool_use blocks together. Use the same `mode` and `subagent_type` as in comprehensive mode.
 
-After BOTH agents return, produce the same STRICT bullet-list report as comprehensive mode (groupings by severity, exact bullet shape, agent attribution preserved, no prose summary). Additional rule for this mode:
+After BOTH agents return, write the same STRICT bullet-list report as in comprehensive mode (groups by severity, the exact bullet shape, the agent attribution kept, no prose summary). These additional rules apply to this mode:
 
-- Drop any MINOR findings if agents returned them anyway. Only CRITICAL and MAJOR headings appear here.
+- If the agents returned MINOR findings, remove them. Only the CRITICAL and MAJOR headings are in this report.
 - If neither agent reported CRITICAL or MAJOR findings, emit exactly: `Critical re-check: clean — no critical/major findings.` and stop.

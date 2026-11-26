@@ -1,6 +1,6 @@
 ---
 name: mkz-pr
-description: Comprehensive PR/issue review - analyzes architecture, tests, identifies unrelated changes mixed in, drafts review comment or issue comment. Use when user asks to review a PR, check a PR, look at PR changes, or comment on an issue.
+description: Full PR/issue review - analyzes architecture and tests, finds unrelated changes in the PR, and writes a draft review comment or issue comment. Use when the user asks to review a PR, check a PR, look at PR changes, or comment on an issue.
 argument-hint: '<pr-or-issue-number>'
 allowed-tools: Bash, Read, Grep, Glob, Write, Skill, AskUserQuestion, Task
 disable-model-invocation: true
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # PR Review Skill
 
-Comprehensive pull request review that analyzes code quality, architecture, test coverage, and identifies scope creep (unrelated changes mixed into the PR).
+This skill does a full pull request review. It analyzes code quality, architecture, and test coverage. It also finds scope creep (unrelated changes in the PR).
 
 ## Activation Triggers
 
@@ -35,32 +35,32 @@ Q3. Draft review comment
 
 ## Phase 0: Detect PR vs Issue
 
-Determine if the target is a PR or an issue. If a URL is provided, check if it contains `/pull/` or `/issues/`. If just a number, detect type:
+Find out if the target is a PR or an issue. If the user gives a URL, check if it contains `/pull/` or `/issues/`. If the user gives only a number, use this command to find the type:
 ```bash
 gh pr view <number> --json number 2>/dev/null && echo "PR" || echo "ISSUE"
 ```
 
-- **PR** → proceed with full PR review workflow (Phase 1 onwards)
-- **Issue** → use the **Issue Comment Flow** below, skip all PR-specific phases
+- **PR** → do the full PR review workflow (Phase 1 and after)
+- **Issue** → use the **Issue Comment Flow** below, and skip all PR-specific phases
 
 ### Issue Comment Flow
 
-For issues, skip worktree/diff/architecture analysis. Focus on understanding the issue and drafting a helpful comment.
+For issues, skip the worktree/diff/architecture analysis. Focus on the issue, and write a draft of a helpful comment.
 
-1. **Fetch issue details and discussion**:
+1. **Fetch the issue details and discussion**:
 ```bash
 gh issue view <number> --json title,body,author,state,labels,comments,createdAt
 ```
 
-2. **Read the full discussion** - understand what was reported, what others said, whether there are linked PRs
+2. **Read the full discussion** - find out what the reporter said, what other people said, and if there are linked PRs
 
-3. **Investigate the codebase** if the issue references specific code, files, or behavior:
-   - search for relevant files, read them
-   - understand the reported problem in context
+3. **Investigate the codebase** if the issue refers to specific code, files, or behavior:
+   - search for the relevant files and read them
+   - learn the reported problem in its context
 
-4. **Draft a comment** addressing the issue - could be: analysis of root cause, a proposed approach, questions for clarification, or acknowledgment with next steps
+4. **Write a draft comment** about the issue. The comment can be one of these: an analysis of the root cause, a proposed approach, questions for clarification, or an acknowledgment with the next steps
 
-5. **Post as a regular comment** (not a review):
+5. **Post it as a regular comment** (not a review):
 ```bash
 cat > /tmp/issue-comment.md << 'COMMENT_END'
 <comment content>
@@ -68,7 +68,7 @@ COMMENT_END
 gh issue comment <number> --body-file /tmp/issue-comment.md
 ```
 
-Use AskUserQuestion before posting:
+Before you post, use AskUserQuestion:
 ```
 question: "Post this comment to issue #<number>?"
 header: "Comment"
@@ -78,13 +78,13 @@ options:
   - Cancel (discard draft)
 ```
 
-After posting → done. No worktree cleanup needed for issues.
+After you post → the flow is done. Issues do not need a worktree cleanup.
 
 ---
 
 ## Phase 1: Fetch PR Metadata and Discussion History
 
-Get PR number from $ARGUMENTS. If not provided, list recent PRs and ask user to select:
+Get the PR number from $ARGUMENTS. If there is no number, list the recent PRs and ask the user to select one:
 
 ```bash
 # if no PR number provided, list recent PRs
@@ -97,16 +97,16 @@ gh pr view <number> --json title,body,additions,deletions,changedFiles,files,aut
 gh pr view <number> --json comments,reviews
 ```
 
-Capture:
-- **title**: what the PR claims to do
-- **body**: detailed description, linked issues
-- **files**: list of changed files with additions/deletions per file
-- **scope**: total additions/deletions, number of files
-- **discussion history**: all comments and reviews with authors and timestamps
+Record:
+- **title**: what the PR says it does
+- **body**: the detailed description and the linked issues
+- **files**: the list of changed files, with additions/deletions per file
+- **scope**: the total additions/deletions and the number of files
+- **discussion history**: all comments and reviews, with authors and timestamps
 
 ### 1.1 Analyze Discussion History
 
-Before reviewing, understand what has already been discussed:
+Before you review, find out what people already discussed:
 
 ```bash
 # get PR comments (general discussion)
@@ -119,13 +119,13 @@ gh api repos/{owner}/{repo}/pulls/<number>/comments --jq '.[] | "[\(.user.login)
 gh api repos/{owner}/{repo}/pulls/<number>/reviews --jq '.[] | "[\(.user.login) - \(.state)] \(.body)"'
 ```
 
-Summarize discussion:
-- What issues were raised by reviewers?
-- What was the PR author's response?
+Summarize the discussion:
+- Which issues did the reviewers raise?
+- What was the response of the PR author?
 - Are there unresolved threads or pending questions?
-- What has already been addressed vs still open?
+- Which items are already addressed, and which items are still open?
 
-**Check automated reviews (Copilot, etc.)**: Read any automated review comments - they can have valuable findings. If Copilot or other bots flagged real issues, verify them and include in your review if valid. Don't dismiss automated feedback just because it's automated.
+**Check automated reviews (Copilot, etc.)**: Read all automated review comments, because they can contain valuable findings. If Copilot or other bots flagged real issues, verify them. If they are valid, include them in your review. Do not dismiss automated feedback only because it is automated.
 
 **CRITICAL - Check for inline suggestions:**
 ```bash
@@ -134,17 +134,17 @@ gh api repos/{owner}/{repo}/pulls/<number>/comments --jq '.[] | "[\(.user.login)
 ```
 
 Look specifically for:
-- **Suggested changes** - code blocks with `suggestion` tags containing proposed fixes
+- **Suggested changes** - code blocks with `suggestion` tags that contain proposed fixes
 - **Inline comments** - specific line-by-line feedback
-- **Security/bug warnings** - automated tools often catch real issues
+- **Security/bug warnings** - automated tools frequently find real issues
 
-The review body is often just a summary. The **inline comments** are where the real feedback is.
+The review body is frequently only a summary. The real feedback is in the **inline comments**.
 
-**Important**: Do not re-raise issues that were already discussed and resolved. Focus on new findings or unaddressed concerns.
+**Important**: Do not raise again the issues that people already discussed and resolved. Focus on new findings or concerns that nobody addressed.
 
 ### 1.2 Check Merge Status
 
-Check if PR is mergeable and CI status:
+Check if the PR is mergeable, and check the CI status:
 
 ```bash
 gh pr view <number> --json mergeable,mergeStateStatus,statusCheckRollup
@@ -155,9 +155,9 @@ Report:
 - **mergeStateStatus**: CLEAN (ready), BLOCKED (checks failing), BEHIND (needs update)
 - **statusCheckRollup**: CI check results (build, tests, lint)
 
-If PR has conflicts or is behind, note this early - it may explain "deletions" in the diff that are actually just missing commits from the base branch.
+If the PR has conflicts or is behind, write this early. It can explain "deletions" in the diff that are only commits from the base branch that the PR does not have.
 
-Print summary:
+Print a summary:
 ```
 PR #<number>: <title>
 Author: <author> | State: <state>
@@ -172,7 +172,7 @@ Discussion: <N> comments, <M> reviews
 
 ## Phase 1.5: Select Review Mode
 
-After presenting the Phase 1 summary, ask the user to choose review depth:
+After you show the Phase 1 summary, ask the user to select the review depth:
 
 ```
 question: "Review mode for PR #<number>?"
@@ -182,12 +182,12 @@ options:
   - Quick review — diff-only, summarize what/why/size, flag obvious issues
 ```
 
-- **Full review** → continue to Phase 2 (existing deep analysis)
-- **Quick review** → jump to Quick Review path below
+- **Full review** → continue to Phase 2 (the existing deep analysis)
+- **Quick review** → go to the Quick Review path below
 
 ## Quick Review Path
 
-Lightweight review based on diff and metadata only. No worktree, no subagent, no test/linter execution.
+This is a light review that uses only the diff and the metadata. It uses no worktree and no subagent, and it does not run tests or the linter.
 
 ### Q1. Read and Summarize Diff
 
@@ -195,40 +195,43 @@ Lightweight review based on diff and metadata only. No worktree, no subagent, no
 gh pr diff <number>
 ```
 
-From the diff and Phase 1 metadata, present:
+From the diff and the Phase 1 metadata, show:
 
-- **What**: 2-3 sentence summary of what the PR does
-- **Why**: purpose/motivation (from PR body, linked issues, or inferred from changes)
-- **Size**: +additions/-deletions across N files - small/medium/large assessment
-- **Files changed**: grouped list (code, tests, config, docs)
+- **What**: a 2-3 sentence summary of what the PR does
+- **Why**: the purpose/motivation (from the PR body, the linked issues, or what you infer from the changes)
+- **Size**: +additions/-deletions across N files - an assessment of small/medium/large
+- **Files changed**: a grouped list (code, tests, config, docs)
 
 ### Q2. Flag Obvious Issues
 
-Scan the diff for issues detectable without full file context:
+Examine the diff for issues that you can find without the full file context:
 
 - Obvious bugs (nil dereference, unchecked errors, off-by-one)
 - Missing error handling in new code
-- Hardcoded values that should be configurable
-- TODO/FIXME/HACK comments added
-- Test files missing for new code files
-- Large functions added (50+ lines)
-- Unrelated changes mixed in (files that don't match PR purpose)
+- Hardcoded values that must be configurable
+- Added TODO/FIXME/HACK comments
+- Missing test files for new code files
+- Large added functions (50+ lines)
+- Unrelated changes in the PR (files that do not match the PR purpose)
 
-If nothing found, say so explicitly.
+If you find nothing, say so explicitly.
 
 ### Q3. Proceed to Draft
 
-After presenting the summary and any flagged issues, skip directly to Phase 5 (Draft Review Comment). All Phase 5 rules apply: check previous comments, use mkz-writing-style skill, don't restate what the PR does.
+After you show the summary and the flagged issues, go directly to Phase 5 (Draft Review Comment). All Phase 5 rules apply:
+- check the previous comments
+- use the mkz-writing-style skill
+- do not restate what the PR does
 
-**No worktree cleanup needed** since quick review never creates one.
+**No worktree cleanup needed**, because the quick review never creates a worktree.
 
 ## Phase 2: Deep Analysis via Subagent
 
-**CRITICAL: Delegate all file reading, validation, and architecture analysis to a subagent** to protect the main conversation's context window. The subagent does the heavy lifting and returns a condensed report.
+**CRITICAL: Give all file reading, validation, and architecture analysis to a subagent.** This protects the context window of the main conversation. The subagent does the heavy work and returns a condensed report.
 
 ### 2.1 Setup Worktree (in main conversation)
 
-Create the worktree before launching the subagent:
+Create the worktree before you launch the subagent:
 
 ```bash
 # fetch the PR ref directly (does NOT affect current checkout)
@@ -238,15 +241,15 @@ git fetch origin pull/<number>/head:pr-<number>
 git worktree add "/tmp/pr-review-<number>" pr-<number>
 ```
 
-**Do NOT use `gh pr checkout`** - it switches the main repo's branch, which is disruptive during a review.
+**Do NOT use `gh pr checkout`.** It changes the branch of the main repo, and this disturbs the work during a review.
 
 ### 2.2 Launch Analysis Subagent
 
-Use the **Task tool** with `subagent_type: "general-purpose"` to run the full analysis. Pass all context the subagent needs in the prompt:
+Use the **Task tool** with `subagent_type: "general-purpose"` to run the full analysis. Put all the context that the subagent needs in the prompt:
 
 ```
 prompt: |
-  You are reviewing PR #<number> for <repo>.
+  You review PR #<number> for <repo>.
 
   **PR metadata:**
   - Title: <title>
@@ -259,18 +262,18 @@ prompt: |
 
   **Your tasks (do all of these):**
 
-  1. **Read changed files** - read each changed file in full from the worktree
-     to understand context, not just the diff. Focus on what the code actually
-     does vs what the PR description claims.
+  1. **Read changed files** - read each changed file in full from the worktree.
+     Do not read only the diff, because you must understand the context.
+     Focus on what the code actually does, and compare it with what the PR description claims.
 
-  2. **Run validation** - from the worktree directory:
+  2. **Run validation** - do these steps from the worktree directory:
      - Run project test suite (e.g., `npm test`, `pytest`, `go test ./...`, etc.)
      - Run project linter (e.g., `eslint .`, `ruff check`, `golangci-lint run`, etc.)
      - Run race/concurrency checks if applicable (e.g., thread sanitizer, `-race` flag, etc.)
-     Detect project type from files present (package.json, pyproject.toml, go.mod, Cargo.toml, etc.)
+     Use the files that are present (package.json, pyproject.toml, go.mod, Cargo.toml, etc.) to detect the project type.
      Record all failures.
 
-  3. **Architecture analysis** - check for:
+  3. **Architecture analysis** - look for these issues:
      - Over-engineering (unnecessary abstractions, premature generalization)
      - Pattern violations (inconsistent with existing codebase)
      - Error handling issues
@@ -278,13 +281,13 @@ prompt: |
      - Security concerns
      - Test quality (fake tests, missing coverage)
 
-  4. **Scope creep detection** - categorize each file as:
+  4. **Scope creep detection** - put each file in one of these categories:
      - Core (implements PR purpose)
      - Supporting (tests, config for core changes)
      - Related cleanup (minor fixes in touched files)
      - Unrelated (doesn't connect to PR purpose)
 
-  **IMPORTANT: Do NOT clean up the worktree.** The main conversation handles cleanup after all review phases complete.
+  **IMPORTANT: Do NOT clean up the worktree.** The main conversation does the cleanup after all review phases are complete.
 
   **Return a structured report with these sections:**
   - **Functionality**: 3-5 sentence explanation of what the PR does
@@ -296,18 +299,18 @@ prompt: |
   - **Positives**: what's done well
   - **Open questions**: design decisions that need user input
 
-  Be specific - use file:line references. Skip sections with no findings.
+  Be specific: use file:line references. Skip the sections that have no findings.
 ```
 
 ### 2.3 Receive Report
 
-The subagent returns a condensed report. This is what enters the main conversation context - not the raw file contents or diff.
+The subagent returns a condensed report. Only this report goes into the context of the main conversation. The raw file contents and the diff do not.
 
 ## Phase 3: Present Findings, Ask to Proceed
 
-Present the subagent's report to the user.
+Show the report of the subagent to the user.
 
-Use AskUserQuestion to confirm next step:
+Use AskUserQuestion to confirm the next step:
 
 ```
 question: "How would you like to proceed?"
@@ -318,11 +321,11 @@ options:
   - Done (end review without posting)
 ```
 
-If user selects "Investigate specific finding", launch another targeted subagent to dig into the specific area, then ask again.
+If the user selects "Investigate specific finding", launch one more subagent that examines only that specific area. Then ask again.
 
 ## Phase 4: Resolve Open Questions
 
-If the subagent report contains open questions (design decisions needing user input), ask about EACH one specifically before proceeding:
+If the subagent report contains open questions (design decisions that need user input), ask about EACH one specifically before you continue:
 
 ```
 question: "Section type change: Logger.PrintSection(string) → Logger.PrintSection(Section). Accept typed approach for compile-time safety?"
@@ -333,56 +336,56 @@ options:
   - Need more context
 ```
 
-Wait for user response on each open question. If user selects:
-- **Accept**: note for review comment
-- **Reject**: note objection for review comment
-- **Need more context**: launch targeted subagent to investigate, then ask again
-- **Other** (custom input): incorporate user's feedback
+Wait for the user response to each open question. When the user selects:
+- **Accept**: record it for the review comment
+- **Reject**: record the objection for the review comment
+- **Need more context**: launch a subagent that examines only this question, then ask again
+- **Other** (custom input): include the feedback of the user
 
-Repeat for all open questions before proceeding.
+Do this for all open questions before you continue.
 
 ## Phase 5: Draft Review Comment
 
-Only proceed when user explicitly asks to draft/post the review.
+Continue only when the user explicitly asks you to write a draft of the review or to post it.
 
 ### 5.1 Check Previous Comments (Critical)
 
 **NEVER duplicate what the user already said in their previous comments.**
 
-Before drafting, review the discussion history from Phase 1.1:
-- What did the USER (not other reviewers) already comment on this PR?
-- What issues did the USER already raise?
-- What recommendations did the USER already make?
+Before you write the draft, examine the discussion history from Phase 1.1:
+- What did the USER (not other reviewers) already write on this PR?
+- Which issues did the USER already raise?
+- Which recommendations did the USER already make?
 
 **Exclude from draft**:
-- Architecture assessments the user already posted
-- Issues the user already pointed out
-- Questions the user already asked
-- Any point the user already made, even if phrased differently
+- Architecture assessments that the user already posted
+- Issues that the user already pointed out
+- Questions that the user already asked
+- All points that the user already made, also when the words are different
 
 **Include in draft only**:
-- NEW findings not mentioned by the user before
+- NEW findings that the user did not mention before
 - Updates on issues (e.g., "tests still failing after fix attempt")
-- Responses to contributor's questions to the user
-- User's decision on open questions from Phase 4
-- Valid issues from automated reviews (Copilot, etc.) that weren't addressed
+- Responses to the questions that the contributor asked the user
+- The decision of the user on the open questions from Phase 4
+- Valid issues from automated reviews (Copilot, etc.) that nobody addressed
 
-If user already covered everything and there's nothing new → say "no new findings to add" and don't draft.
+If the user already covered everything and there is nothing new → say "no new findings to add" and do not write a draft.
 
 ### 5.2 Draft Comment
 
-Activate mkz-writing-style skill for proper tone:
+Activate the mkz-writing-style skill for the correct tone:
 
 ```
 /mkz-writing-style
 ```
 
-**CRITICAL: Don't restate what the PR does.** The author knows what they built. Focus only on:
-- Issues that need fixing
+**CRITICAL: Don't restate what the PR does.** The author knows what they built. Focus only on these items:
+- Issues that need fixes
 - Questions about unclear decisions
 - LGTM if everything is fine
 
-**Keep it casual and brief.** Examples of good review comments:
+**Keep it casual and short.** Examples of good review comments:
 
 ```markdown
 LGTM
@@ -405,21 +408,21 @@ otherwise looks good
 I don't get why we need the Factory pattern here - there's only one implementation. could simplify to just `NewNotifier()` directly?
 ```
 
-**Only add sections if there are actual issues:**
+**Add sections only if there are actual issues:**
 
 - **Issues** - test failures, linter errors, bugs (numbered list)
 - **Questions** - unclear design decisions, missing context
-- **Complexity concerns** - if over-engineered, suggest simpler alternative
+- **Complexity concerns** - if the code is over-engineered, suggest a simpler alternative
 
-**Omit sections with no findings.** For clean PRs, just "LGTM" is fine.
+**Omit sections with no findings.** For clean PRs, only "LGTM" is sufficient.
 
-**Code examples**: when suggesting fixes, always show proper error handling - never ignore errors even in snippets.
+**Code examples**: when you suggest fixes, always show correct error handling. Never ignore errors, also in snippets.
 
 ## Output
 
 ### Display Draft First
 
-Always display the complete draft review as a text block before asking:
+Before you ask, always show the full draft review as a text block:
 
 ```
 --- Draft Review Comment ---
@@ -434,7 +437,7 @@ Always display the complete draft review as a text block before asking:
 
 ### Ask User via AskUserQuestion
 
-Use AskUserQuestion tool with these options:
+Use the AskUserQuestion tool with these options:
 
 ```
 question: "Post this review to PR #<number>?"
@@ -449,7 +452,7 @@ options:
 
 ### Handle Response
 
-**Approve / Comment / Request changes**: Write to temp file and post as a formal PR review (not a regular comment). This ensures GitHub marks the review as done and it appears in `latestReviews`:
+**Approve / Comment / Request changes**: Write the review to a temp file and post it as a formal PR review (not a regular comment). Then GitHub marks the review as done, and the review shows in `latestReviews`:
 ```bash
 # write to temp file to avoid escaping issues
 cat > /tmp/pr-review.md << 'REVIEW_END'
@@ -461,7 +464,7 @@ gh pr review <number> --body-file /tmp/pr-review.md --comment
 
 **After Approve - offer to merge**:
 
-When the user selected "Approve" and the approval was posted successfully, analyze the PR commits to recommend a merge strategy:
+When the user selected "Approve" and the approval posted successfully, analyze the PR commits to recommend a merge strategy:
 
 ```bash
 # check commit history for the PR
@@ -469,11 +472,11 @@ gh pr view <number> --json commits --jq '.commits[] | "\(.oid[:8]) \(.messageHea
 ```
 
 **Strategy recommendation logic:**
-- **Rebase and merge (recommended)** when: commits are clean, well-structured, each with a meaningful message, no "fix typo" / "wip" / "fixup" noise
-- **Squash and merge (recommended)** when: multiple messy commits (wip, fixup, typo fixes, "address review"), or a single logical change spread across noisy commits
-- **Merge commit** when: branch has meaningful merge history worth preserving (rare)
+- **Rebase and merge (recommended)** when: the commits are clean and well-structured, each commit has a meaningful message, and there is no "fix typo" / "wip" / "fixup" noise
+- **Squash and merge (recommended)** when: there are many messy commits (wip, fixup, typo fixes, "address review"), or one logical change is spread across noisy commits
+- **Merge commit** when: the branch has a meaningful merge history that is worth keeping (rare)
 
-Present the recommendation with reasoning:
+Show the recommendation with your reasons:
 
 ```
 # example for clean commits:
@@ -495,21 +498,21 @@ options:
   - Skip — don't merge
 ```
 
-If user selects a merge strategy:
+If the user selects a merge strategy:
 ```bash
 # --rebase, --squash, or --merge based on user's choice
 gh pr merge <number> --rebase --delete-branch
 ```
 
-If merge fails (CI not passing, conflicts, branch protection), report the error and move on to cleanup.
+If the merge fails (CI does not pass, conflicts, branch protection), report the error and go to the cleanup.
 
-**Edit**: Ask user for specific changes, update draft, display again, and repeat the ask.
+**Edit**: Ask the user for the specific changes, update the draft, and show it again. Then ask again.
 
 **Cancel**: Acknowledge and stop.
 
 ### Cleanup Worktree
 
-**After the review is fully complete** (comment posted, user cancelled, or user said "Done"), clean up:
+**After the review is fully complete** (the comment is posted, the user cancelled, or the user said "Done"), clean up:
 
 ```bash
 cd <repo_path>
@@ -517,7 +520,7 @@ git worktree remove "/tmp/pr-review-<number>" --force 2>/dev/null || true
 git branch -D pr-<number> 2>/dev/null || true
 ```
 
-This must happen AFTER all phases are done - the worktree is needed for follow-up investigations in Phases 3-4.
+Do this AFTER all phases are done, because the follow-up investigations in Phases 3-4 need the worktree.
 
 ## Examples
 
@@ -580,17 +583,17 @@ User: "review pr 89"
 
 ## Notes
 
-- **NEVER duplicate user's previous comments** - check what user already said in discussion history and exclude from draft
-- **proper error handling in code suggestions** - never ignore errors even in example snippets; always show proper error checks
-- **subagent for heavy lifting** - all file reading, validation, and architecture analysis runs in a subagent to protect main context window. Only the condensed report enters the main conversation
-- **interactive by design** - pause for questions after presenting findings (Phase 3) and after resolving open questions (Phase 4)
-- **explain non-obvious patterns** - don't assume user understands clever implementations
+- **NEVER duplicate user's previous comments** - check what the user already said in the discussion history, and exclude it from the draft
+- **proper error handling in code suggestions** - never ignore errors, also in example snippets; always show correct error checks
+- **subagent for heavy lifting** - a subagent does all file reading, validation, and architecture analysis, to protect the main context window. Only the condensed report goes into the main conversation
+- **interactive by design** - stop for questions after you show the findings (Phase 3) and after you resolve the open questions (Phase 4)
+- **explain non-obvious patterns** - do not assume that the user understands clever implementations
 - **simplicity bias** - always ask "could this be simpler?" and suggest concrete alternatives
-- **project patterns matter** - code should look like it belongs in the existing codebase
-- **over-engineering is a bug** - unnecessary abstraction is as problematic as missing abstraction
-- never switch the main repo's branch during review - use `git fetch` + worktree
-- use mkz-writing-style skill for review comments
-- be specific about file:line when noting issues
-- distinguish "unrelated but acceptable" (linter fixes) from "unrelated and problematic" (refactoring)
-- draft locally first, confirm before posting to PR
-- let user guide when to proceed vs when to discuss more
+- **project patterns matter** - the code must look like it belongs in the existing codebase
+- **over-engineering is a bug** - unnecessary abstraction is as bad as missing abstraction
+- never change the branch of the main repo during a review - use `git fetch` + worktree
+- use the mkz-writing-style skill for review comments
+- give the specific file:line when you write about issues
+- keep "unrelated but acceptable" (linter fixes) separate from "unrelated and problematic" (refactoring)
+- write the draft locally first, and get confirmation before you post to the PR
+- let the user decide when to continue and when to discuss more

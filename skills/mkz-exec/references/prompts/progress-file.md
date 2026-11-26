@@ -1,10 +1,10 @@
 # Progress file
 
-The parent maintains a progress file at `/tmp/progress-<plan-name>.txt` (derived from plan file stem, e.g., `fix-issues.md` → `/tmp/progress-fix-issues.txt`). This file accumulates context across all phases so review agents and the fixer can see what happened before them.
+The parent keeps a progress file at `/tmp/progress-<plan-name>.txt`. The name comes from the plan file stem (e.g., `fix-issues.md` → `/tmp/progress-fix-issues.txt`). This file collects the context from all phases, so that review agents and the fixer can see what occurred before them.
 
 ## When to write
 
-The parent appends to the progress file at these points using `append-progress.sh` (do not use `cat >>` or direct writes; always append via the script):
+At these points, the parent uses `append-progress.sh` to append to the progress file. Do not use `cat >>` or direct writes. Always append through the script:
 
 **At start:**
 ```
@@ -41,12 +41,12 @@ Started: <timestamp>
 [fixer] iteration N: <fixer's report of what was fixed/discarded>
 ```
 
-**Whenever a subagent makes an autonomous judgment call or deviates from the plan** (the task and fixer subagents write these directly, one line per entry, since no human is available to ask):
+**Each time a subagent makes an autonomous judgment call or deviates from the plan** (the task and fixer subagents write these lines directly, one line for each entry, because no human is available to ask):
 ```
 [decision] task N: <what was decided> — <why: lint rule / plan intent / convention>
 [deviation] task N: <how the result differs from the plan> — <why>
 ```
-The orchestrator greps these markers at completion and reports them to the user (see the exec SKILL completion step), so the user learns every question the run answered on its own and why.
+At completion, the orchestrator greps these markers and reports them to the user (refer to the completion step of the exec SKILL). Thus, the user learns each question that the run answered itself and why. The completion collector matches a marker only at the start of a line, optionally after the timestamp prefix that `append-progress.sh` adds. Thus, the collector does not include markers that are quoted in review findings or fixer reports.
 
 **At completion:**
 ```
@@ -56,6 +56,6 @@ Completed: <timestamp>
 
 ## How to pass it
 
-- Pass the progress file path to the fixer agent prompt — add it after the plan file reference
-- Review agents do NOT need the progress file (they look at repository state)
-- The fixer uses it to understand what previous iterations found and fixed
+- Give the progress file path to the fixer agent prompt. Put it after the plan file reference
+- Review agents do NOT need the progress file (they look at the repository state)
+- The fixer uses it to understand what the previous iterations found and fixed

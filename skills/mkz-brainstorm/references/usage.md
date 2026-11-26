@@ -7,31 +7,31 @@ The brainstorm skill activates on:
 - "deep analysis", "analyze this feature"
 - "think through", "help me design"
 - "explore options for"
-- any request for thorough analysis of changes, features, or architectural decisions
+- any request for a full analysis of changes, features, or architectural decisions
 
-Invoke directly with `/mkz-brainstorm` or let it activate via intent matching.
+Start it directly with `/mkz-brainstorm`, or let it activate when it matches the intent.
 
 ## Workflow Phases
 
 ### Phase 1: Understand
-- gathers project context (files, docs, recent commits)
-- asks questions one at a time, preferring multiple choice
+- gets the project context (files, docs, recent commits)
+- asks questions one at a time, and uses multiple choice when possible
 - focuses on purpose, constraints, success criteria, integration points
 
 ### Phase 2: Explore Approaches
-- proposes 2-3 different approaches with trade-offs
-- leads with recommended option and reasoning
-- user picks an approach before proceeding
+- proposes 2-3 different approaches with their trade-offs
+- starts with the recommended option and the reason for it
+- the user selects an approach before the skill continues
 
 ### Phase 3: Present Design
-- breaks design into 200-300 word sections
-- validates each section incrementally with the user
+- divides the design into sections of 200-300 words
+- validates each section with the user, one section at a time
 - covers architecture, components, data flow, error handling, testing
 
 ### Phase 4: Next Steps
-- **Write plan** — invokes `/mkz-make` passing brainstorm context
-- **Plan mode** — enters structured plan mode for detailed planning
-- **Start now** — begins implementing directly
+- **Write plan** — starts `/mkz-make` and gives it the brainstorm context
+- **Plan mode** — goes into structured plan mode for detailed planning
+- **Start now** — starts the implementation directly
 
 ## Examples
 
@@ -54,9 +54,9 @@ User: "/mkz-brainstorm add my Go rules to user-level brainstorm rules"
 
 ## Key Principles
 
-- one question at a time — never overwhelm with multiple questions
-- multiple choice preferred over open-ended when possible
+- one question at a time — never send many questions together
+- use multiple choice, not open questions, when possible
 - YAGNI ruthlessly — remove unnecessary features from designs
-- always explore 2-3 alternatives before settling
-- lead with recommendation, explain why, let user decide
-- incremental validation catches misunderstandings early
+- always examine 2-3 alternatives before you decide
+- start with a recommendation, explain why, and let the user decide
+- when you validate each section, you find misunderstandings early

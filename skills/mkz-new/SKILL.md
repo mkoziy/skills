@@ -1,13 +1,13 @@
 ---
 name: mkz-new
-description: Use when user asks to create a release, cut a release, or publish a version. Auto-detects GitHub vs GitLab vs Gitea, calculates semantic version, generates release notes from PRs/MRs or commits, shows preview for confirmation before publishing.
+description: Use when the user asks to create a release, cut a release, or publish a version. The skill automatically detects GitHub vs GitLab vs Gitea, calculates the semantic version, generates release notes from PRs/MRs or commits, and shows a preview for confirmation before it publishes.
 allowed-tools: Bash, AskUserQuestion
 disable-model-invocation: true
 ---
 
 # Release Workflow
 
-Creates GitHub, GitLab, or Gitea releases with auto-versioning and release notes generation.
+This skill creates GitHub, GitLab, or Gitea releases. It sets the version automatically and generates the release notes.
 
 ## Activation Triggers
 
@@ -17,26 +17,20 @@ Creates GitHub, GitLab, or Gitea releases with auto-versioning and release notes
 
 ## Scripts
 
-Helper scripts in this skill's `scripts/` directory. Paths below are relative to this SKILL.md's own directory, not the shell's working directory — resolve them against wherever this file was read from before running:
+The helper scripts are in the `scripts/` directory of this skill. The paths below are relative to the directory of this SKILL.md, not to the working directory of the shell. Before you run a script, resolve its path against the location from which you read this file:
 - `detect-platform.sh` - outputs `github`, `gitlab`, or `gitea`
-- `calc-version.sh <type>` - outputs new version (e.g., `v1.2.3`)
-- `get-notes.sh <platform>` - outputs release notes (PRs/MRs or commits)
+- `calc-version.sh <type>` - outputs the new version (e.g., `v1.2.3`)
+- `get-notes.sh <platform>` - outputs the release notes (PRs/MRs or commits)
 
-Every helper exits non-zero and prints the reason on stderr. If any of Steps 2, 5 or 6
-fails, report that text to the user and **abort the workflow** - do not continue with an
-empty value. `get-notes.sh` in particular fails when the forge CLI is missing,
-unauthenticated or rate-limited; continuing there publishes a release whose notes list
-none of its PRs.
+Each helper exits non-zero and prints the reason on stderr when it fails. If one of Steps 2, 5, or 6 fails, report that text to the user and **abort the workflow**. Do not continue with an empty value. `get-notes.sh` specifically fails when the forge CLI is missing, unauthenticated, or rate-limited. If you continue after that failure, you publish a release whose notes list none of its PRs.
 
-On Gitea, `get-notes.sh` collects no PRs and returns commit-derived notes with a warning
-on stderr, because `tea pr list` exposes neither a merged flag nor a merge timestamp. That warning
-is not a failure - show it to the user with the preview in Step 8 and carry on.
+On Gitea, `get-notes.sh` collects no PRs. It returns notes from the commits, with a warning on stderr. The reason is that `tea pr list` does not show a merged flag or a merge timestamp. That warning is not a failure. Show it to the user with the preview in Step 8, and continue.
 
 ## Workflow
 
 ### Step 1: Ask Release Type
 
-Use AskUserQuestion tool to get release type:
+Use the AskUserQuestion tool to get the release type:
 
 ```json
 {
@@ -56,7 +50,7 @@ Use AskUserQuestion tool to get release type:
 ### Step 2: Detect Platform
 
 ```bash
-platform=$(sh scripts/detect-platform.sh)
+platform=$(bash scripts/detect-platform.sh)
 ```
 
 ### Step 3: Validate Prerequisites
@@ -80,10 +74,10 @@ last_tag=$(git describe --tags --abbrev=0 --match "v*" 2>/dev/null || echo "none
 ### Step 5: Calculate New Version
 
 ```bash
-new_version=$(sh scripts/calc-version.sh <release_type>)
+new_version=$(bash scripts/calc-version.sh <release_type>)
 ```
 
-Verify tag doesn't already exist:
+Make sure that the tag does not already exist:
 ```bash
 if git rev-parse "$new_version" &>/dev/null; then
     echo "error: tag $new_version already exists"
@@ -93,20 +87,20 @@ fi
 ### Step 6: Generate Release Notes
 
 ```bash
-notes=$(sh scripts/get-notes.sh "$platform")
+notes=$(bash scripts/get-notes.sh "$platform")
 ```
 
-Script logic:
-1. Collects PRs/MRs merged after last tag (with author)
-2. Collects commits since last tag (with hash)
-3. Categorizes by conventional commit prefix (feat/fix/refactor/etc.)
-4. Groups into: New Features, Improvements, Bug Fixes, Other
-5. Strips prefix from description for cleaner output
+The script does these steps:
+1. It collects the PRs/MRs that were merged after the last tag (with the author)
+2. It collects the commits since the last tag (with the hash)
+3. It sorts them into categories by the conventional commit prefix (feat/fix/refactor/etc.)
+4. It groups them into: New Features, Improvements, Bug Fixes, Other
+5. It removes the prefix from the description, so that the output is cleaner
 
-**Post-processing (Claude must do this before presenting):**
-- Deduplicate entries with same description (PRs and their commits often duplicate)
-- Prefer PR entries over commit entries when duplicated (PR has #number and @author)
-- Compare descriptions after stripping conventional prefix
+**Post-processing (Claude must do this before it shows the notes):**
+- Remove duplicate entries that have the same description (PRs and their commits are often duplicates)
+- When there are duplicates, keep the PR entry and not the commit entry (the PR has #number and @author)
+- Compare the descriptions after you remove the conventional prefix
 
 Output format:
 ```
@@ -133,26 +127,26 @@ for f in CHANGELOG.md changelog.md CHANGELOG; do
 done
 ```
 
-If changelog exists:
+If a changelog exists:
 1. **CRITICAL**: Use the exact detected filename (`$changelog`) for all operations - do not hardcode "CHANGELOG.md"
 2. Read the file to understand its format (Keep a Changelog, simple list, etc.)
-3. Add new version section at the top (after any header/intro)
+3. Add a new version section at the top (after the header/intro, if there is one)
 4. Use the generated release notes
-5. Match the existing format and style
-6. Commit the changelog update using the detected filename:
+5. Use the same format and style as the existing content
+6. Commit the changelog update with the detected filename:
 ```bash
 git add "$changelog"
 git commit -m "docs: update changelog for $new_version"
 ```
 
 Common formats to detect:
-- **Keep a Changelog**: Has `## [Unreleased]` section, versions as `## [X.Y.Z] - YYYY-MM-DD`
-- **Simple list**: Just version headers like `## X.Y.Z` or `# X.Y.Z`
-- **Date-based**: Versions with dates in various formats
+- **Keep a Changelog**: Has a `## [Unreleased]` section, and versions as `## [X.Y.Z] - YYYY-MM-DD`
+- **Simple list**: Only version headers like `## X.Y.Z` or `# X.Y.Z`
+- **Date-based**: Versions with dates in different formats
 
 ### Step 8: Preview and Confirm
 
-Show the release preview to user:
+Show the release preview to the user:
 
 ```
 === Release Preview ===
@@ -175,7 +169,7 @@ Release Notes:
 --------------
 ```
 
-Use AskUserQuestion tool to confirm:
+Use the AskUserQuestion tool to get confirmation:
 
 ```json
 {
@@ -191,26 +185,28 @@ Use AskUserQuestion tool to confirm:
 }
 ```
 
-**Wait for user confirmation before creating release.**
+**Wait for the user confirmation before you create the release.**
 
 ### Step 9: Create Release
 
-Only after user confirms:
+Do this step only after the user confirms.
 
-Create an annotated tag locally and push it before calling the forge. Forge release
-commands create lightweight tags when the tag is absent; a lightweight tag has no
-release time of its own, so the next release would use the target commit's older
-committer date as its PR cutoff and re-list already released PRs.
+Create an annotated tag locally and push it before you call the forge. The reason:
+- When the tag is absent, the forge release commands create lightweight tags.
+- A lightweight tag has no release time of its own.
+- Thus, the next release uses the older committer date of the target commit as its PR cutoff, and it lists already released PRs again.
 
 ```bash
 git tag -a "$new_version" -m "Version ${new_version#v}"
 git push origin "$new_version"
 ```
 
-If either command fails, report the error and abort before creating the release. If the
-forge release command below fails after the push, report that the annotated tag already
-exists remotely and retry only that release command after the problem is resolved. Do
-not recreate or delete the tag.
+If one of these commands fails, report the error and abort before you create the release.
+
+If the forge release command below fails after the push:
+- Report that the annotated tag already exists on the remote.
+- After the problem is resolved, try only that release command again.
+- Do not create the tag again or delete it.
 
 **GitHub:**
 ```bash
@@ -236,21 +232,21 @@ tea release create \
 
 ### Step 10: Report Result
 
-After successful creation:
-- Show new version
-- Show release URL
-- Confirm release was published
+After the release is created:
+- Show the new version
+- Show the release URL
+- Confirm that the release was published
 
 ## Edge Cases
 
 | Case | Handling |
 |------|----------|
-| No previous tags | Default version based on type |
-| Pre-release tag (v1.2.3-rc1) | Strip suffix, use base version |
-| No PRs/MRs found | Show commits only (still with hashes) |
+| No previous tags | Default version from the type |
+| Pre-release tag (v1.2.3-rc1) | Remove the suffix, use the base version |
+| No PRs/MRs found | Show only commits (still with hashes) |
 | Tag already exists | Error and abort |
-| No CHANGELOG file | Skip changelog update |
-| Unknown CHANGELOG format | Ask user or use simple `## vX.Y.Z` format |
+| No CHANGELOG file | Skip the changelog update |
+| Unknown CHANGELOG format | Ask the user, or use the simple `## vX.Y.Z` format |
 
 ## Notes
 
@@ -259,5 +255,5 @@ After successful creation:
 - Entry format: `- description #123 @author` (PRs) or `- description abc1234` (commits)
 - PRs use `#123` (GitHub/Gitea) or `!123` (GitLab)
 - Grouped by type: New Features (feat), Improvements (refactor/perf/chore/docs), Bug Fixes (fix), Other
-- Conventional commit prefix stripped from description for cleaner output
-- Always show preview and get confirmation before publishing
+- The conventional commit prefix is removed from the description, so that the output is cleaner
+- Always show the preview and get confirmation before you publish

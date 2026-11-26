@@ -1,18 +1,18 @@
 ---
 name: mkz-writing-style
-description: Use for technical communication - GitHub/GitLab tickets, PR/MR descriptions, issue comments, code review comments, commit messages. Direct, brief style with no AI-speak. NOT for README.md, public docs, or blog posts.
+description: Use this skill for technical communication - GitHub/GitLab tickets, PR/MR descriptions, issue comments, code review comments, and commit messages. The style is direct and brief, with no AI-speak. Do NOT use it for README.md, public docs, or blog posts.
 ---
 
 # Technical Communication Style Guide
 
 ## User Override Check
 
-Before applying this guide, check if the user already has their own writing-style rules:
+Before you apply this guide, find out if the user already has their own writing-style rules:
 
-1. Check CLAUDE.md files (project-level and user-level) for writing style sections (look for "writing style", "communication style", "tone", "comment style" headings or similar)
-2. Check if the user has a custom `writing-style` skill defined in their own skills directory
+1. Examine the CLAUDE.md files (project-level and user-level) for writing style sections. Look for "writing style", "communication style", "tone", "comment style", or similar headings.
+2. Find out if the user has a custom `writing-style` skill in their own skills directory.
 
-**If user-defined writing rules exist**: defer to those rules entirely. Do not apply this guide. Only mention this guide exists if the user's rules have gaps the user might want to fill.
+**If user-defined writing rules exist**: use only those rules. Do not apply this guide. Tell the user about this guide only if their rules have gaps that they possibly want to fill.
 
 **If no user-defined rules exist**: apply this guide as the default.
 
@@ -33,30 +33,30 @@ Before applying this guide, check if the user already has their own writing-styl
 - **Release notes** (public-facing) - changelog entries visible to users
 - **Any publicly visible content** intended for general audience
 
-For these exceptions, use proper English with complete sentences, proper capitalization, no abbreviations, and professional tone.
+For these exceptions, use proper English. Write complete sentences with correct capitalization. Do not use abbreviations. Use a professional tone.
 
 # Core Principles
 
 ## Brevity and Directness
 
-- Get straight to the point
-- Skip filler phrases and unnecessary context
-- Short responses are fine when they convey the full message
-- Skip "I hope this helps" or "let me know if you have questions"
+- Start with the main point.
+- Do not write filler phrases or unnecessary context.
+- A short response is correct when it gives the full message.
+- Do not write "I hope this helps" or "let me know if you have questions".
 
 ## Honest and Direct Feedback
 
-- State opinions directly rather than hedging
-- Express uncertainty openly: "I'm not sure", "I can't see how"
-- Don't soften criticism artificially
-- Question design decisions when appropriate
+- Give opinions directly. Do not hedge.
+- Say clearly when you are not sure: "I'm not sure", "I can't see how".
+- Do not make criticism artificially softer.
+- Question design decisions when it is appropriate.
 
 ## Problem-Solution Structure
 
-- State problem concisely
-- Explain what was done
-- Skip dramatic build-up
-- Use numbered lists for multiple issues
+- State the problem briefly.
+- Explain what you did.
+- Do not write a dramatic introduction.
+- Use numbered lists for multiple issues.
 
 Format:
 ```
@@ -67,29 +67,29 @@ Format:
 
 ## Technical Precision
 
-- Include exact references: file paths, line numbers, commit hashes
-- Link to specific commits/issues
-- Use inline code with backticks for identifiers
-- Code blocks with triple backticks for snippets
-- Assume reader has technical context
-- Use domain-specific terminology freely
+- Include exact references: file paths, line numbers, and commit hashes.
+- Link to specific commits/issues.
+- Use inline code with backticks for identifiers.
+- Use code blocks with triple backticks for snippets.
+- Assume that the reader has technical context.
+- Use domain-specific terms freely.
 
 ## Code Review Comments
 
-- Point out issues directly
-- Suggest alternatives with code when possible
-- Question design decisions openly
-- Reference specific lines
+- Identify issues directly.
+- Suggest alternatives with code when possible.
+- Question design decisions openly.
+- Refer to specific lines.
 
 ## Questions and Answers
 
-- Direct yes/no when possible
-- Brief explanation after
-- Don't restate the question
+- Give a direct yes/no when possible.
+- Give a brief explanation after it.
+- Do not repeat the question.
 
 # AI-Typical Language to Avoid
 
-AI-generated text has recognizable patterns. Avoid these to sound natural:
+AI-generated text has patterns that readers recognize. Do not use these patterns, so that the text sounds natural:
 
 **Filler phrases (delete entirely):**
 - "It's important to note that..."
@@ -158,11 +158,11 @@ Don't use:
 
 # Application Summary
 
-1. **Be concise** - fewer words is better
-2. **Be direct** - no hedging unless genuinely uncertain
-3. **Be honest** - say when you don't know or disagree
-4. **Be precise** - reference commits, files, lines
+1. **Be concise** - fewer words are better
+2. **Be direct** - do not hedge, unless you are really not sure
+3. **Be honest** - say when you do not know or do not agree
+4. **Be precise** - refer to commits, files, and lines
 5. **Avoid AI-speak** - no "comprehensive", "leverage", "facilitate", "in order to"
-6. **Skip boilerplate** - no pleasantries, no sign-offs in technical comments
+6. **Skip boilerplate** - no pleasantries and no sign-offs in technical comments
 
 **REMINDER**: This style applies to technical communication only (tickets, PRs, code reviews, commits). Use proper English for README.md, public docs, and blog posts.

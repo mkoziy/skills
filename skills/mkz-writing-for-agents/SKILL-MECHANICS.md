@@ -1,22 +1,27 @@
 # Skill mechanics
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+This is the skill-specific branch of [`writing-for-agents`](SKILL.md). It tells what changes when the document is a skill: the frontmatter, the invocation choice, and router skills. For all other parts of the writing, use the universal reference in `SKILL.md`.
 
 ## Invocation
 
-Two choices, trading the two loads:
+There are two choices. Each choice trades one of the two loads for the other:
 
-- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
-- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+- A **model-invoked** skill keeps a `description`. Thus, the agent can start it autonomously, and other skills can get to it. You can still type its name: model-invocation always _includes_ user reach. A description only adds agent discovery. It never removes the reach of the human. The description is the top-level context pointer of the skill, and it must stay loaded at all times. It is permanent context load that you pay for discoverability. A model-invoked skill whose content is all reference is also one location for shared reference. A different skill can invoke it, so reference that many skills need stays in one location. Mechanics: omit `disable-model-invocation`. Write a model-facing description that contains the trigger branches (all the pointer-writing rules in `SKILL.md` apply).
+- A **user-invoked** skill removes the description from the reach of the agent. Only the human who types its name can invoke it, and no other skill can. It has zero context load, but it uses cognitive load: you are the index that must remember that it exists. Mechanics: set `disable-model-invocation: true`. The `description` becomes human-facing: a one-line summary without trigger lists.
 
-Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
+Select model-invocation only when the agent must get to the skill by itself, or a different skill must. If only a human starts it, make it user-invoked and pay no context load.
 
-Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
+Shared reference that two user-invoked skills both need cannot be in either skill. They have no descriptions, so neither skill can start the other. Move the reference to a plain file outside the skill system: external reference that all skills can point to.
 
 ## Splitting by invocation
 
-The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
+This is the invocation cut of splitting (the sequence cut is in `SKILL.md`). Split off a model-invoked skill in these conditions:
+
+- You have a distinct leading word that must trigger it alone (a trigger word that you really use in your prompts).
+- A different skill must get to it.
+
+You pay context load for the new always-loaded description. Thus, that independent reach must be worth the cost.
 
 ## Router skills
 
-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+User-invoked skills can increase past the number that you can remember. A **router skill** is the cure for that cognitive load. It is one user-invoked skill that names the other skills and tells when to use each. Thus, the human must remember one skill, not many. It can only give hints. It can never start the other skills, because user-invoked skills have no description, so only the human can get to them.

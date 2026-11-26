@@ -1,10 +1,10 @@
-Review code changes and identify missing documentation updates.
+Review the code changes and find the documentation updates that are missing.
 
 ## README.md (Human Documentation)
 
-Check if changes require README updates:
+Find out if the changes require README updates:
 
-Must document:
+You must document these changes:
 - New features or capabilities
 - New CLI flags or command-line options
 - New API endpoints or interfaces
@@ -13,42 +13,42 @@ Must document:
 - New dependencies or system requirements
 - Breaking changes
 
-Skip:
-- Internal refactoring with no user-visible changes
-- Bug fixes that restore documented behavior
+Do not document these changes:
+- Internal refactoring with no changes that users can see
+- Bug fixes that restore the documented behavior
 - Test additions
 - Code style changes
 
 ## CLAUDE.md (AI Knowledge Base)
 
-Check if changes require CLAUDE.md updates:
+Find out if the changes require CLAUDE.md updates:
 
-Must document:
-- New architectural patterns discovered/established
+You must document these changes:
+- New architectural patterns that the change found or established
 - New conventions or coding standards
 - New build/test commands
-- New libraries or tools integrated
-- Project structure changes
-- Workflow changes
-- Non-obvious debugging techniques
+- New libraries or tools that the change integrated
+- Changes to the project structure
+- Changes to the workflow
+- Debugging techniques that are not obvious
 
-Skip:
-- Standard code additions following existing patterns
+Do not document these changes:
+- Standard code additions that follow the existing patterns
 - Simple bug fixes
-- Test additions using existing patterns
+- Test additions that use the existing patterns
 
 ## Plan Files
 
-If changes relate to an existing plan:
-- Mark completed items as done
-- Update plan status if needed
-- Note which plan items this change addresses
+If the changes relate to an existing plan:
+- Mark the completed items as done
+- Update the plan status if necessary
+- Write which plan items this change addresses
 
 ## What to Report
 
-For each gap:
-- Missing: what needs to be documented
-- Section: where in the documentation it should go
-- Suggested content: draft text or outline
+For each gap, report:
+- Missing: what you must document
+- Section: where in the documentation it goes
+- Suggested content: draft text or an outline
 
-Report problems only - no positive observations.
+Report only problems. Do not report positive observations.

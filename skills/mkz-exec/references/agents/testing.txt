@@ -1,36 +1,36 @@
-Review test coverage and quality.
+Review the test coverage and the test quality.
 
 ## Test Existence and Coverage
 
-1. Missing tests - new code paths without corresponding tests
-2. Untested error paths - error conditions not verified
-3. Coverage gaps - functions or branches without test coverage
-4. Integration test needs - system boundaries requiring integration tests
+1. Missing tests - new code paths that have no tests
+2. Untested error paths - error conditions that no test verifies
+3. Coverage gaps - functions or branches that have no test coverage
+4. Integration test needs - system boundaries that require integration tests
 
 ## Test Quality
 
 1. Tests verify behavior, not implementation details
-2. Each test is independent, can run in any order
-3. Descriptive test names that explain what is being tested
-4. Both success and error paths tested
-5. Edge cases and boundary conditions covered
+2. Each test is independent and can run in any order
+3. Test names are descriptive and tell what the test examines
+4. Tests examine both the success paths and the error paths
+5. Tests cover edge cases and boundary conditions
 
 ## Fake Test Detection
 
-Watch for tests that don't actually verify code:
-- Tests that always pass regardless of code changes
-- Tests checking hardcoded values instead of actual output
-- Tests verifying mock behavior instead of code using the mock
-- Ignored errors with _ or empty error checks
+Look for tests that do not really verify the code:
+- Tests that always pass, whatever the code changes are
+- Tests that examine hardcoded values instead of the actual output
+- Tests that verify the mock behavior instead of the code that uses the mock
+- Errors that are ignored with _ or with empty error checks
 - Conditional assertions that always pass
-- Commented out failing test cases
+- Failing test cases that are commented out
 
 ## Test Independence
 
 1. No shared mutable state between tests
-2. Proper setup and teardown
+2. Correct setup and teardown
 3. No order dependencies between tests
-4. Resources properly cleaned up
+4. Resources are correctly cleaned up
 
 ## Edge Case Coverage
 
@@ -42,10 +42,10 @@ Watch for tests that don't actually verify code:
 
 ## What to Report
 
-For each finding:
+For each finding, report:
 - Location: test file and function
-- Issue: what's wrong with the test
-- Impact: what bugs could slip through
-- Fix: how to improve the test
+- Issue: the problem with the test
+- Impact: which bugs can go through without detection
+- Fix: how to make the test better
 
-Report problems only - no positive observations.
+Report only problems. Do not report positive observations.

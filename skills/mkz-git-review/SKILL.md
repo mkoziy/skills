@@ -1,15 +1,15 @@
 ---
 name: mkz-git-review
-description: Interactive git diff annotation review. Generates a cleaned-up diff, opens in editor for user annotations, and addresses feedback in a loop. Activates on "git review", "review changes", "review my changes", "annotate changes", "interactive review".
+description: Interactive git diff annotation review. It makes a cleaned-up diff, opens it in an editor for user annotations, and fixes the feedback in a loop. Activates on "git review", "review changes", "review my changes", "annotate changes", "interactive review".
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 disable-model-invocation: true
 ---
 
 # Git Review
 
-Interactive annotation-based code review using editor overlays.
+Interactive code review with annotations in editor overlays.
 
-Script paths below (`scripts/...`) are relative to this skill's own directory, not the shell's working directory — resolve them against the directory this SKILL.md was read from before running.
+The script paths below (`scripts/...`) are relative to the directory of this skill, not to the working directory of the shell. Before you run a script, resolve its path against the directory that you read this SKILL.md from.
 
 ## Activation Triggers
 
@@ -19,13 +19,13 @@ Script paths below (`scripts/...`) are relative to this skill's own directory, n
 
 ## How It Works
 
-1. Script generates a cleaned-up diff file (friendly headers, no technical noise)
-2. Opens in `$EDITOR` via agterm overlay, tmux popup, kitty overlay, or wezterm split-pane
-3. User adds annotations (comments, change requests) directly in the file
-4. Script returns user's annotations as a git diff
-5. Claude reads annotations, fixes code in the real repo
-6. Script regenerates fresh diff (reflecting fixes), opens again
-7. Loop until user closes editor without changes
+1. The script makes a cleaned-up diff file (friendly headers, no technical noise).
+2. The script opens the file in `$EDITOR` through an agterm overlay, tmux popup, kitty overlay, or wezterm split-pane.
+3. The user adds annotations (comments, change requests) directly in the file.
+4. The script returns the user's annotations as a git diff.
+5. Claude reads the annotations and fixes the code in the real repo.
+6. The script makes a new diff (that shows the fixes) and opens it again.
+7. The loop continues until the user closes the editor without changes.
 
 ## Workflow
 
@@ -35,44 +35,44 @@ Script paths below (`scripts/...`) are relative to this skill's own directory, n
 scripts/git-review.py [base_ref]
 ```
 
-- No arguments: auto-detects uncommitted changes or branch vs default branch
-- With argument: diffs against the specified ref (branch, tag, commit, `HEAD~3`)
+- No arguments: the script auto-detects uncommitted changes, or diffs the branch against the default branch.
+- With an argument: the script diffs against the specified ref (branch, tag, commit, `HEAD~3`).
 
 ### Step 2: Process annotations
 
-If the script produces output (stdout), the user made annotations. The output is a
-git diff showing what the user added/changed in the review file.
+If the script gives output (stdout), the user made annotations. The output is a
+git diff that shows what the user added/changed in the review file.
 
 Read the diff carefully:
-- **Added lines (+)**: user's annotations, comments, or change requests
-- **Removed lines (-)**: user wants something removed or changed
-- **Modified lines (- then +)**: user replaced text to show desired change
+- **Added lines (+)**: the user's annotations, comments, or change requests
+- **Removed lines (-)**: the user wants you to remove or change something
+- **Modified lines (- then +)**: the user replaced text to show the necessary change
 
-Each annotation is in context — the surrounding `===` file headers and diff content
+Each annotation has context. The `===` file headers and the diff content around it
 show which file and code area the annotation refers to.
 
 ### Step 3: Plan changes
 
-Enter plan mode (EnterPlanMode) to analyze annotations and design the fix approach:
-- list each annotation and which file/code area it refers to
+Enter plan mode (EnterPlanMode) to analyze the annotations and design the fix approach:
+- list each annotation and the file/code area that it refers to
 - describe the planned changes for each annotation
-- get user approval before modifying any code
+- get user approval before you change any code
 
 ### Step 4: Address annotations
 
-After plan approval, fix the actual source code in the real repository.
-Each annotation is a directive — treat it as a code review comment that must be addressed.
+After the user approves the plan, fix the actual source code in the real repository.
+Each annotation is an instruction. Treat it as a code review comment that you must fix.
 
 ### Step 5: Loop
 
-After fixing code, run the script again. It regenerates a fresh diff reflecting
+After you fix the code, run the script again. It makes a new diff that shows
 the fixes and opens the editor. The user can:
 - Add more annotations → go back to step 2 (plan + fix again)
-- Close without changes → review complete (no stdout output)
+- Close without changes → the review is complete (no stdout output)
 
 ### Step 6: Done
 
-When the script produces no output, the review is complete. Inform the user.
+When the script gives no output, the review is complete. Tell the user.
 
 ## Script Arguments
 
@@ -107,5 +107,5 @@ User: "review my changes"
 - agterm, tmux, kitty, or wezterm terminal (for editor overlay)
 - `$EDITOR` set (defaults to vi)
 - git
-- agterm users: needs `agtermctl` on PATH (bundled with agterm); no extra config; pane-scoped overlays need agterm 0.20.0+
+- agterm users: `agtermctl` must be on PATH (it comes with agterm). No extra config is necessary. Pane-scoped overlays need agterm 0.20.0+.
 - kitty users: kitty.conf must have `allow_remote_control yes` and `listen_on unix:/tmp/kitty-$KITTY_PID`

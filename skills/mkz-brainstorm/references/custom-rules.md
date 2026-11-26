@@ -1,25 +1,25 @@
 # Custom Rules for Brainstorm
 
-Custom rules let you inject project-specific or personal conventions into the brainstorm workflow. Rules are free-form markdown loaded at skill invocation time and applied as additional instructions alongside the skill's built-in behavior.
+With custom rules, you can add project-specific or personal conventions to the brainstorm workflow. Rules are free-form markdown. The skill loads them when it starts, and applies them as additional instructions together with its built-in behavior.
 
 ## File Locations
 
-Two levels, checked in order (first-found-wins, never merged):
+There are two levels. The skill checks them in this order (the first file found is used; the files are never merged):
 
 1. **Project-level**: `.claude/brainstorm-rules.md` in the current working directory
-2. **User-level**: `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md` (per-plugin persistent storage)
+2. **User-level**: `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md` (persistent storage for each plugin)
 
-When both non-empty files exist, only the project-level file is used. Empty files are treated as absent and fall through to the next level.
+When both files exist and are not empty, the skill uses only the project-level file. The skill treats an empty file as absent and goes to the next level.
 
 ## Resolution
 
-The skill runs `resolve-rules.sh brainstorm-rules.md <data-dir>` via Bash at startup, where `<data-dir>` is the plugin data directory path passed from the skill content (text-substituted from `${CLAUDE_PLUGIN_DATA}`). The script falls back to the `$CLAUDE_PLUGIN_DATA` env var if no argument is provided. Outputs the first file found (project, then user) or empty output if neither exists.
+When the skill starts, it uses Bash to run `resolve-rules.sh brainstorm-rules.md <data-dir>`. `<data-dir>` is the path of the plugin data directory, which the skill content gives (by text substitution of `${CLAUDE_PLUGIN_DATA}`). If there is no argument, the script uses the `$CLAUDE_PLUGIN_DATA` env var. The script outputs the first file found (project, then user). If neither file exists, the output is empty.
 
 ## Managing Rules
 
-Ask the mkz-brainstorm skill to manage rules:
+Ask the mkz-brainstorm skill to manage the rules:
 
-- **show rules** — displays current rules and which level they came from
+- **show rules** — shows the current rules and the level from which they came
 - **add/update project rules** — writes to `.claude/brainstorm-rules.md`
 - **add/update user rules** — writes to `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`
 - **clear project rules** — deletes `.claude/brainstorm-rules.md`
@@ -45,4 +45,4 @@ Ask the mkz-brainstorm skill to manage rules:
 
 ## How Rules Apply
 
-Rules influence design preferences, naming conventions, technology choices, and other aspects of the brainstorm dialogue. They supplement built-in instructions — they never replace them.
+Rules affect design preferences, naming conventions, technology choices, and other aspects of the brainstorm dialogue. They add to the built-in instructions — they never replace them.

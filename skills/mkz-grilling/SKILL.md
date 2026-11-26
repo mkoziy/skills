@@ -6,9 +6,9 @@ allowed-tools: Read, Glob, Grep, Bash, Agent, AskUserQuestion
 
 # Grilling
 
-Interview the user until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Interview the user until you and the user have a shared understanding. Map this as a **design tree**: each decision branches into the decisions that depend on it.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are settled: questions you can ask now without guessing at answers you have not heard. Ask the entire frontier in one round; number each question and give the recommended answer. Then wait for the user's answers before the next round.
+Work through the tree in **rounds**. The **frontier** is every decision whose prerequisites are settled. These are the questions that you can ask now without a guess about answers that you did not get. Ask the full frontier in one round. Give each question a number and a recommended answer. Then wait for the user's answers before the next round.
 
 Format a round like this:
 
@@ -24,12 +24,17 @@ Format a round like this:
 ➡️ <your recommended answer>
 ```
 
-Word each question so “yes” accepts the recommendation.
+Write each question so that “yes” accepts the recommendation.
 
-Each round reshapes the tree: settled decisions push the frontier outward and unblock their dependents. Recompute the frontier before the next round. A question whose answer depends on another open question belongs in a later round.
+Each round changes the tree. Settled decisions move the frontier outward and unblock the decisions that depend on them. Calculate the frontier again before the next round. If the answer to a question depends on another open question, ask it in a later round.
 
-A question is **settled** only by an answer that addresses it: a blanket "ok"/"yes" settles the whole round, while a reply that answers some numbers leaves the rest on the frontier for the next round. When an answer reads two ways (common with dictation), restate your reading as the first question of the next round before building on it.
+Only an answer that addresses a question makes it **settled**:
 
-Finding facts is your job, never the user's. When a frontier question needs a fact from the environment, investigate it. Do not ask the user for information you can obtain yourself. Decisions remain theirs: present the relevant choices and wait for their answer.
+- A general "ok"/"yes" settles the full round.
+- A reply that answers only some numbers leaves the other questions on the frontier for the next round.
 
-The session ends when the frontier is empty: every branch has been visited and nothing material is silently assumed. Do not act on the result until the user confirms the shared understanding.
+Sometimes an answer has two possible meanings (this is frequent with dictation). Then, before you use that answer, state your interpretation as the first question of the next round.
+
+You find the facts, never the user. When a frontier question needs a fact from the environment, investigate it. Do not ask the user for information that you can get yourself. The user makes the decisions. Show the relevant choices and wait for the user's answer.
+
+The session ends when the frontier is empty. Then you visited every branch, and you did not silently assume anything important. Do not act on the result until the user confirms the shared understanding.

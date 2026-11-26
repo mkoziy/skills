@@ -1,25 +1,25 @@
 ---
 name: mkz-learn
-description: Update project CLAUDE.md with strategic knowledge discovered during this session — or CLAUDE.local.md when the discovery is per-developer/per-checkout and that file already exists. Defers to any project-defined memory-placement guidance instead of overriding it. Use when user says "learn", "save knowledge", "update claude.md", "capture learnings", or at end of significant work sessions. Also used by commit skill for pre-commit knowledge capture.
-allowed-tools: Read, Edit, AskUserQuestion
+description: Update the project CLAUDE.md with strategic knowledge that this session found — or CLAUDE.local.md when the discovery is specific to one developer or one checkout and that file already exists. Follow any memory-placement guidance that the project defines; do not override it. Use when the user says "learn", "save knowledge", "update claude.md", "capture learnings", or at the end of significant work sessions. The commit skill also uses this skill to capture knowledge before a commit.
+allowed-tools: Read, Edit, Glob, AskUserQuestion
 disable-model-invocation: true
 ---
 
 # Learn
 
-Review the current conversation history and identify strategic, reusable project knowledge that should be captured in the project CLAUDE.md file. When the project has opted into Claude Code's three-tier memory convention by creating `CLAUDE.local.md`, route genuinely personal or environment-specific discoveries there instead.
+Review the history of the current conversation. Find the strategic, reusable project knowledge that you must record in the project CLAUDE.md file. Some projects use the three-tier memory convention of Claude Code, which they show with a `CLAUDE.local.md` file. In such a project, write genuinely personal or environment-specific discoveries to that file instead.
 
 ## Analysis Process
 
 1. **Review Session History**
-   - Examine all files read and modified during this session
-   - Identify patterns discovered while working on tasks
-   - Note architectural insights gained from exploring the codebase
+   - Examine all files that you read and changed during this session
+   - Find the patterns that you discovered while you worked on tasks
+   - Record the architectural insights that you got when you explored the codebase
 
 2. **Extract Strategic Knowledge**
-   - Filter out tactical details (bug fixes, specific implementations)
-   - Focus on reusable patterns and project structure
-   - Identify conventions and architectural decisions
+   - Remove tactical details (bug fixes, specific implementations)
+   - Focus on reusable patterns and the project structure
+   - Find conventions and architectural decisions
 
 3. **Categorize Findings**
    - Project architecture and structure
@@ -36,48 +36,48 @@ Review the current conversation history and identify strategic, reusable project
 
 This skill writes to one of two files in the project root:
 
-- **`CLAUDE.md`** (project memory, committed, team-shared) — the default destination. Use for architecture, conventions, integration patterns, and any other knowledge useful to the whole team.
-- **`CLAUDE.local.md`** (local memory, gitignored personal overrides) — used only when **both** conditions hold:
-  1. `CLAUDE.local.md` already exists in the project (the project has opted into the three-tier memory convention).
-  2. The discovery describes per-developer / per-checkout state — not just *mentions* something personal, but the knowledge itself is meaningful only to the current developer on this machine. Examples: a tool-loading workaround that depends on this developer's interpreter / runtime setup, a personal alias, a per-checkout env override.
+- **`CLAUDE.md`** (project memory, committed, shared by the team) — the default destination. Use it for architecture, conventions, integration patterns, and all other knowledge that is useful to the full team.
+- **`CLAUDE.local.md`** (local memory, gitignored personal overrides) — use it only when **both** conditions are true:
+  1. `CLAUDE.local.md` already exists in the project (the project uses the three-tier memory convention).
+  2. The discovery describes state that is specific to one developer or one checkout. It is not sufficient that the discovery *mentions* something personal: the knowledge itself must be meaningful only to the current developer on this machine. Examples: a tool-loading workaround that depends on the interpreter / runtime setup of this developer, a personal alias, a per-checkout env override.
 
-  **Counter-example:** *"We keep credentials in `~/.aws/credentials`"* mentions a user-home path but describes a team-wide convention — the path is illustrative, not per-developer state. Such notes belong in project CLAUDE.md. When in doubt about whether a discovery is genuinely personal, default to project CLAUDE.md.
+  **Counter-example:** *"We keep credentials in `~/.aws/credentials`"* mentions a path in the user home, but it describes a convention for the full team. The path is an example, not per-developer state. Such notes go in the project CLAUDE.md. If you are not sure that a discovery is genuinely personal, use the project CLAUDE.md.
 
-This skill never writes to the user's global `~/.claude/CLAUDE.md` (user memory) — only reads it to avoid duplicating cross-project knowledge.
+This skill never writes to the global `~/.claude/CLAUDE.md` of the user (user memory). It only reads that file to prevent duplicates of cross-project knowledge.
 
-**Default for ambiguous cases: project CLAUDE.md.** Leaking personal config into a committed file is a loud error that reviewers catch quickly; hiding project-wide knowledge in a gitignored personal file is a silent error that rots over time.
+**Default for ambiguous cases: project CLAUDE.md.** Personal config in a committed file is a loud error, and reviewers find it quickly. Project-wide knowledge in a gitignored personal file is a silent error, and it becomes worse over time.
 
 ## What Qualifies
 
 **INCLUDE** - Strategic discoveries from this session:
-- Architectural patterns uncovered while working
-- Project structure insights gained from navigation
-- Conventions noticed across multiple files
-- Integration patterns discovered
-- Configuration approaches identified
-- Testing strategies observed
-- Build/deployment processes encountered
-- Performance optimizations found
-- Security implementations discovered
+- Architectural patterns that you found while you worked
+- Insights about the project structure that you got from navigation
+- Conventions that you saw across multiple files
+- Integration patterns that you discovered
+- Configuration approaches that you identified
+- Testing strategies that you observed
+- Build/deployment processes that you encountered
+- Performance optimizations that you found
+- Security implementations that you discovered
 - Operational knowledge:
-  - Database locations and connection details per environment
-  - Useful queries discovered during debugging
+  - Database locations and connection details for each environment
+  - Useful queries that you discovered during debugging
   - Testing procedures and verification steps
   - Deployment workflows and commands
   - Log locations and monitoring endpoints
   - Environment-specific quirks and gotchas
 
-**EXCLUDE** - Session-specific tactical work:
-- The specific bug we fixed
-- The particular feature we implemented
-- Temporary workarounds we used
+**EXCLUDE** - Tactical work that is specific to the session:
+- The specific bug that we fixed
+- The specific feature that we implemented
+- Temporary workarounds that we used
 - One-off code changes
-- TODO items we encountered
+- TODO items that we encountered
 - Historical context about changes
 
 ## Decision Criteria
 
-Ask yourself for each discovery:
+For each discovery, ask yourself:
 - "Will this help understand the project in 6 months?"
 - "Is this a pattern that appears multiple times?"
 - "Does this represent a project-wide convention?"
@@ -87,22 +87,28 @@ Ask yourself for each discovery:
 ## Workflow
 
 ### 1. Check for Existing Memory-Placement Guidance
-Before applying the routing rules below, scan the project's root `CLAUDE.md`, any `.claude/rules/*.md` files, and the user's global `~/.claude/CLAUDE.md` for documented memory-placement guidance — for example, a placement decision tree, an instruction to use a project-specific triage command, or specific destinations beyond `CLAUDE.md` / `CLAUDE.local.md`. If such guidance exists, defer to it: follow the documented workflow or place each discovery according to its rules instead of using this skill's defaults. The remaining steps apply only when no such guidance is found.
+Do this step before you apply the routing rules below. Scan these files for documented memory-placement guidance:
+- the root `CLAUDE.md` of the project
+- all `.claude/rules/*.md` files
+- the global `~/.claude/CLAUDE.md` of the user
+- all `~/.claude/rules/*.md` files
+
+Examples of such guidance: a placement decision tree, an instruction to use a project-specific triage command, or specific destinations other than `CLAUDE.md` / `CLAUDE.local.md`. If such guidance exists, follow it: use the documented workflow, or put each discovery where its rules say. Do not use the defaults of this skill in that case. The remaining steps apply only when you find no such guidance.
 
 ### 2. Check Existing Memory Content
-Read the current content of project `CLAUDE.md`, `CLAUDE.local.md` (if present), and the user's global `~/.claude/CLAUDE.md` to avoid duplication — including cross-project entries already captured in user memory.
+Read the current content of the project `CLAUDE.md`, `CLAUDE.local.md` (if present), and the global `~/.claude/CLAUDE.md` of the user. This prevents duplicates, including cross-project entries that the user memory already contains.
 
 ### 3. Early Exit if Nothing Found
-If no new strategic knowledge was discovered during this session:
+If this session discovered no new strategic knowledge:
 - Report "no new strategic knowledge to capture"
-- Do NOT use AskUserQuestion tool
-- End the skill execution
+- Do NOT use the AskUserQuestion tool
+- Stop the skill
 
 ### 4. Classify Each Discovery
-For each discovery, determine its destination per the [Destinations](#destinations) rules: default to project CLAUDE.md, and route to `CLAUDE.local.md` only when both file-exists and personal-content criteria are met (and the counter-example caveat doesn't apply).
+For each discovery, find its destination with the [Destinations](#destinations) rules. The default is the project CLAUDE.md. Use `CLAUDE.local.md` only when both criteria are true (the file exists, and the content is personal) and the counter-example caveat does not apply.
 
 ### 5. New Knowledge to Add
-Present discovered knowledge formatted for the chosen destination, tagging each block with its inferred file:
+Show the discovered knowledge in the format of the selected destination. Tag each block with its inferred file:
 ```markdown
 ## [Section Name] → project CLAUDE.md
 - Discovery 1
@@ -111,13 +117,13 @@ Present discovered knowledge formatted for the chosen destination, tagging each 
 
 ### 6. User Confirmation with AskUserQuestion Tool
 
-**CRITICAL**: Use AskUserQuestion tool for granular selection of what to save.
+**CRITICAL**: Use the AskUserQuestion tool to let the user select item by item what to save.
 
-Build options dynamically based on discoveries:
+Make the options from the discoveries:
 - First option: "All knowledge" - save everything to its inferred destination
-- Last option before custom: "None" - skip saving entirely
-- Middle options: Individual knowledge items (up to 2-3 most significant), each labelled with its inferred destination
-- User can always type custom selection via "Other"
+- Last option before custom: "None" - do not save anything
+- Middle options: individual knowledge items (up to the 2-3 most significant items). Label each item with its inferred destination
+- The user can always type a custom selection through "Other"
 
 Example with 3 discoveries (2 project, 1 personal):
 ```yaml
@@ -143,17 +149,20 @@ options:
     description: "Skip saving"
 ```
 
-After user selection:
+After the user selects:
 - "All" -> save everything to its inferred destination
-- "None" -> end without saving
-- Specific item -> save only that item, to the inferred destination shown in the label
-- "Other" -> user types custom selection of **which discoveries** to save (comma-separated item names). Destinations follow the labels shown — `"Other"` does NOT redirect a destination to an arbitrary path. To override a routing decision, the user should decline the auto-classification, edit the destination file manually, or re-invoke the skill with explicit instructions.
+- "None" -> stop without saving
+- Specific item -> save only that item, to the inferred destination in the label
+- "Other" -> the user types a custom selection of **which discoveries** to save (comma-separated item names). The destinations are the ones in the labels. `"Other"` does NOT change a destination to an arbitrary path. To override a routing decision, the user must do one of these:
+  - decline the auto-classification
+  - edit the destination file manually
+  - start the skill again with explicit instructions
 
 ## Important Guidelines
-- Only capture genuinely new discoveries from this session
-- Don't duplicate existing project CLAUDE.md, `CLAUDE.local.md`, or user CLAUDE.md content
-- Focus on patterns observed, not specific code written
-- Keep descriptions concise and actionable
-- MUST use AskUserQuestion tool for confirmation (not plain text questions)
-- If no knowledge found, exit early without asking
-- **Defer to project- or user-level memory-placement guidance discovered in step 1** — do not override existing conventions with this skill's defaults
+- Record only discoveries from this session that are genuinely new
+- Do not duplicate content that is already in the project CLAUDE.md, `CLAUDE.local.md`, or the user CLAUDE.md
+- Focus on the patterns that you observed, not on the specific code that you wrote
+- Keep the descriptions short and actionable
+- MUST use the AskUserQuestion tool for confirmation (not plain text questions)
+- If you find no knowledge, stop early and do not ask
+- **Follow the project- or user-level memory-placement guidance that you found in step 1** — do not override existing conventions with the defaults of this skill

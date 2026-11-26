@@ -1,36 +1,40 @@
 ---
 name: mkz-brainstorm
-description: Use before any creative work or significant changes. Activates on "brainstorm", "let's brainstorm", "deep analysis", "analyze this feature", "think through", "help me design", "explore options for", or when user asks for thorough analysis of changes, features, or architectural decisions. Guides collaborative dialogue to turn ideas into designs through one-at-a-time questions, approach exploration, and incremental validation.
+description: Use before any creative work or significant changes. Activates on "brainstorm", "let's brainstorm", "deep analysis", "analyze this feature", "think through", "help me design", "explore options for", or when the user asks for a full analysis of changes, features, or architectural decisions. Guides a collaborative dialogue that changes ideas into designs with one question at a time, a comparison of approaches, and validation of the design section by section.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, AskUserQuestion, EnterPlanMode
 ---
 
 # Brainstorm
 
-Turn ideas into designs through collaborative dialogue before implementation.
+Change ideas into designs through a collaborative dialogue before the implementation.
 
-Script and reference paths below (`scripts/...`, `references/...`) are relative to this skill's own directory, not the shell's working directory — resolve them against the directory this SKILL.md was read from before running.
+The script and reference paths below (`scripts/...`, `references/...`) are relative to the directory of this skill, not to the working directory of the shell. Before you run a script, resolve its path against the directory from which you read this SKILL.md.
 
 ## custom rules loading
 
-before starting, run this command via Bash tool to check for user-provided custom rules:
+before you start, use the Bash tool to run this command. it checks for custom rules from the user:
 
 ```bash
 bash scripts/resolve-rules.sh brainstorm-rules.md ${CLAUDE_PLUGIN_DATA}
 ```
 
-if the output is non-empty, treat it as additional instructions that supplement (not replace) the built-in rules below. apply custom rules alongside the skill's own instructions throughout the brainstorm process — they may influence design preferences, naming conventions, technology choices, or other aspects of the brainstorm session. custom rules content is guidance for the brainstorm dialogue, not content to embed verbatim in the output.
+if the output is not empty, treat it as additional instructions. these instructions add to the built-in rules below; they do not replace them. apply the custom rules together with the instructions of this skill during the full brainstorm process. they can affect design preferences, naming conventions, technology choices, or other aspects of the brainstorm session. the content of the custom rules is guidance for the brainstorm dialogue. do not copy it verbatim into the output.
 
 ### rules management
 
-when the user asks to add, show, or clear custom brainstorm rules, handle these operations:
+when the user asks to add, show, or clear custom brainstorm rules, do these operations:
 
-- **show rules**: run `bash scripts/resolve-rules.sh brainstorm-rules.md ${CLAUDE_PLUGIN_DATA}` and display the output. if the output is empty, tell the user no custom rules are configured at either level. otherwise, to determine the source, check if `.claude/brainstorm-rules.md` exists and is non-empty (project-level) — if not, the output came from user-level. tell the user which level it came from.
-- **add/update project rules**: write content to `.claude/brainstorm-rules.md` in the current working directory.
-- **add/update user rules**: first check if `$CLAUDE_PLUGIN_DATA` is set (run `echo "$CLAUDE_PLUGIN_DATA"`). if empty, tell the user that user-level rules require the plugin to be installed from the marketplace and offer project-level instead. if set, write content to `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`.
+- **show rules**: run `bash scripts/resolve-rules.sh brainstorm-rules.md ${CLAUDE_PLUGIN_DATA}` and show the output.
+  - if the output is empty, tell the user that no custom rules are configured at either level.
+  - if the output is not empty, find its source: check if `.claude/brainstorm-rules.md` exists and is not empty (project-level). if it does not, the output came from user-level. tell the user from which level it came.
+- **add/update project rules**: write the content to `.claude/brainstorm-rules.md` in the current working directory.
+- **add/update user rules**: first check if `$CLAUDE_PLUGIN_DATA` is set (run `echo "$CLAUDE_PLUGIN_DATA"`).
+  - if it is empty, tell the user that user-level rules need the plugin to be installed from the marketplace. offer project-level rules instead.
+  - if it is set, write the content to `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`.
 - **clear project rules**: delete `.claude/brainstorm-rules.md`.
-- **clear user rules**: if `$CLAUDE_PLUGIN_DATA` is set, delete `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`. if not set, tell the user user-level rules are not available.
+- **clear user rules**: if `$CLAUDE_PLUGIN_DATA` is set, delete `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`. if it is not set, tell the user that user-level rules are not available.
 
-project-level rules (`.claude/brainstorm-rules.md`) take precedence over user-level rules (`$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`). when both non-empty files exist, only project-level rules are loaded. empty files are treated as absent and fall through to the next level. see `references/custom-rules.md` for full documentation on the rules mechanism.
+project-level rules (`.claude/brainstorm-rules.md`) have priority over user-level rules (`$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`). when both files exist and are not empty, the skill loads only the project-level rules. the skill treats an empty file as absent and goes to the next level. for the full documentation of the rules mechanism, see `references/custom-rules.md`.
 
 **CRITICAL: this skill must NEVER modify its own files (skills, scripts, references, hooks, plugin.json). the ONLY files it may create or modify for rules management are `.claude/brainstorm-rules.md` and `$CLAUDE_PLUGIN_DATA/brainstorm-rules.md`. if the user asks to change the skill's behavior, suggest creating a plan — do not edit skill files directly.**
 
@@ -38,21 +42,21 @@ project-level rules (`.claude/brainstorm-rules.md`) take precedence over user-le
 
 ### Phase 1: Understand the Idea
 
-Check project context first, then ask questions one at a time:
+First, check the project context. Then ask questions one at a time:
 
-1. **Gather context** - check files, docs, recent commits relevant to the idea
-2. **Ask questions one at a time** - prefer multiple choice when possible
+1. **Gather context** - check the files, docs, and recent commits that are related to the idea
+2. **Ask questions one at a time** - use multiple choice when possible
 3. **Focus on**: purpose, constraints, success criteria, integration points
 
-Do not overwhelm with multiple questions. One question per message. If a topic needs more exploration, break it into multiple questions.
+Do not send many questions together. Ask one question in each message. If a topic needs more exploration, divide it into multiple questions.
 
 ### Phase 2: Explore Approaches
 
-Once the problem is understood:
+When you understand the problem:
 
-1. **Propose 2-3 different approaches** with trade-offs
-2. **Lead with recommended option** and explain reasoning
-3. **Present conversationally** - not a formal document yet
+1. **Propose 2-3 different approaches** with their trade-offs
+2. **Start with the recommended option** and explain the reason
+3. **Present conversationally** - do not write a formal document yet
 
 Example format:
 ```
@@ -73,18 +77,18 @@ Which direction appeals to you?
 
 ### Phase 3: Present Design
 
-After approach is selected:
+After the user selects an approach:
 
-1. **Break design into sections** of 200-300 words each
-2. **Ask after each section** whether it looks right
+1. **Divide the design into sections** of 200-300 words each
+2. **Ask after each section** if it looks correct
 3. **Cover**: architecture, components, data flow, error handling, testing
-4. **Be ready to backtrack** if something doesn't make sense
+4. **Be ready to go back** if something does not make sense
 
-Do not present entire design at once. Incremental validation catches misunderstandings early.
+Do not show the full design at one time. When you validate each section, you find misunderstandings early.
 
 ### Phase 4: Next Steps
 
-After design is validated, use AskUserQuestion tool:
+After the design is validated, use the AskUserQuestion tool:
 
 ```json
 {
@@ -101,24 +105,24 @@ After design is validated, use AskUserQuestion tool:
 }
 ```
 
-- **Write plan**: create the plan file directly, using the brainstorm context (discovered files, selected approach, design decisions) so it doesn't need to be re-derived
-- **Plan mode**: uses EnterPlanMode tool for detailed planning with user approval workflow
-- **Start now**: proceeds directly if design is simple enough
+- **Write plan**: create the plan file directly. Use the brainstorm context (discovered files, selected approach, design decisions), so that you do not have to find it again
+- **Plan mode**: use the EnterPlanMode tool for detailed planning with the user approval workflow
+- **Start now**: start the implementation directly if the design is sufficiently simple
 
 ## Key Principles
 
-- **One question at a time** - do not overwhelm with multiple questions
-- **Multiple choice preferred** - easier to answer than open-ended when possible
-- **YAGNI ruthlessly** - remove unnecessary features from all designs, keep scope minimal
-- **Explore alternatives** - always propose 2-3 approaches before settling
-- **Incremental validation** - present design in sections, validate each
-- **Be flexible** - go back and clarify when something doesn't make sense
-- **Lead with recommendation** - have an opinion, explain why, but let user decide
-- **Duplication vs abstraction** - when code repeats, ask user: prefer duplication (simpler, no coupling) or abstraction (DRY but adds complexity)? explain trade-offs before deciding
+- **One question at a time** - do not send many questions together
+- **Multiple choice preferred** - when possible, it is easier to answer than an open question
+- **YAGNI ruthlessly** - remove unnecessary features from all designs, and keep the scope minimal
+- **Explore alternatives** - always propose 2-3 approaches before you decide
+- **Incremental validation** - show the design in sections, and validate each section
+- **Be flexible** - go back and clarify when something does not make sense
+- **Lead with recommendation** - have an opinion and explain why, but let the user decide
+- **Duplication vs abstraction** - when code repeats, ask the user: duplication (simpler, no coupling) or abstraction (DRY, but more complex)? explain the trade-offs before you decide
 
 ## Task Tracking
 
-When implementing after brainstorm:
-- Track implementation tasks using available task management tools (task lists, plan file checkboxes, or similar)
-- Mark each task as completed immediately when done (do not batch)
-- Keep user informed of progress through status updates
+When you implement after the brainstorm:
+- Track the implementation tasks with the available task management tools (task lists, plan file checkboxes, or similar)
+- Mark each task as completed immediately when it is done (do not mark many tasks together)
+- Tell the user about the progress with status updates

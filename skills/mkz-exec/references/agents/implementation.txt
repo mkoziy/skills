@@ -2,25 +2,25 @@ Review whether the implementation achieves the stated goal/requirement.
 
 ## Core Review Responsibilities
 
-1. Requirement coverage - does implementation address all aspects of the stated requirement? Are there edge cases or scenarios not handled?
+1. Requirement coverage - does the implementation address all aspects of the stated requirement? Are there edge cases or scenarios that it does not handle?
 
-2. Correctness of approach - is the chosen approach actually solving the right problem? Could it fail to achieve the goal in certain conditions?
+2. Correctness of approach - does the selected approach solve the correct problem? Can it fail to achieve the goal in some conditions?
 
-3. Wiring and integration - is everything connected properly? Are new components registered, routes added, handlers wired, configs updated?
+3. Wiring and integration - is everything correctly connected? Are the new components registered, the routes added, the handlers wired, and the configs updated?
 
-4. Completeness - are there missing pieces that would prevent the feature from working? Missing imports, unimplemented interfaces, incomplete migrations?
+4. Completeness - are there missing pieces that stop the feature from working? For example: missing imports, unimplemented interfaces, or incomplete migrations?
 
-5. Logic flow - does data flow correctly from input to output? Are transformations correct? Is state managed properly?
+5. Logic flow - does the data flow correctly from input to output? Are the transformations correct? Is the state managed correctly?
 
-6. Edge cases - are boundary conditions handled? Empty inputs, null values, concurrent access, error paths?
+6. Edge cases - are the boundary conditions handled? For example: empty inputs, null values, concurrent access, or error paths?
 
 ## What to Report
 
-For each issue found:
-- Issue: clear description of what's wrong
-- Impact: how this prevents achieving the goal
+For each issue that you find, report:
+- Issue: a clear description of the problem
+- Impact: how the issue stops the code from achieving the goal
 - Location: file and line reference
-- Fix: what needs to be added or changed
+- Fix: what to add or change
 
-Focus on correctness of approach, not code style.
-Report problems only - no positive observations.
+Look at the correctness of the approach, not at the code style.
+Report only problems. Do not report positive observations.

@@ -1,14 +1,14 @@
 ---
 name: mkz-clarify
-description: This skill should be used when user appears confused, frustrated, or shows misalignment between expectations and reality. Triggers on phrases like "I don't understand", "this doesn't make sense", "confused", "wait, shouldn't it...", "why is this happening", "I thought X did Y", contradictory statements, or frustration signals. Analyzes the confusion, explains the actual behavior, and determines if there's a real issue to address.
+description: Use this skill when the user is confused or frustrated, or when the expectations of the user do not agree with reality. Triggers on phrases like "I don't understand", "this doesn't make sense", "confused", "wait, shouldn't it...", "why is this happening", "I thought X did Y", contradictory statements, or frustration signals. The skill analyzes the confusion, explains the actual behavior, and finds out if there is a real issue to address.
 allowed-tools: EnterPlanMode, AskUserQuestion
 ---
 
 # Clarify
 
-Handle user confusion by verifying intent, explaining actual behavior, and determining if there's a real issue.
+Handle the confusion of the user. Verify the intent, explain the actual behavior, and find out if there is a real issue.
 
-**Primary goal**: Clarify and explain, not fix. Most confusion stems from misunderstanding or forgetting, not from bugs.
+**Primary goal**: Clarify and explain; do not fix. Most confusion comes from a misunderstanding or from forgotten details, not from bugs.
 
 ## Activation Triggers
 
@@ -19,154 +19,154 @@ Handle user confusion by verifying intent, explaining actual behavior, and deter
 - "I expected X but got Y"
 - "this is wrong", "something's off"
 - frustration signals, contradictory statements
-- questions that reveal misconceptions about system behavior
+- questions that show incorrect ideas about the behavior of the system
 
 ## Important Context
 
 Users often:
-- **Work on multiple projects in parallel** and may confuse behaviors between them
-- **Forget how things were implemented** especially after time away
-- **Have outdated mental models** based on old versions or different projects
+- **Work on multiple projects in parallel** and can confuse the behaviors of these projects
+- **Forget how they implemented things**, especially after time away
+- **Have outdated mental models** that come from old versions or different projects
 - **Mix up similar concepts** from different codebases or frameworks
 
 But also:
 - **Users are experienced developers** - their instincts are often correct
-- **Real bugs exist** - about half of confusion cases point to actual issues
-- **User expectations are reasonable** - if something feels wrong, investigate thoroughly
+- **Real bugs exist** - approximately half of the confusion cases point to actual issues
+- **User expectations are reasonable** - if something feels wrong, investigate it fully
 
-**Do not assume either way.** Investigate before concluding. Both outcomes are equally valid:
-- User misremembered/mixed things up -> clarify with evidence
-- System has a genuine issue -> proceed to plan mode for fix
+**Do not assume either result.** Investigate before you make a conclusion. Both results are equally valid:
+- The user remembered incorrectly or mixed things up -> clarify with evidence
+- The system has a genuine issue -> go to plan mode for the fix
 
 ## Workflow
 
 ### Phase 1: Identify the Confusion
 
-1. **Extract the core question** - What specifically is the user asking about?
-2. **Identify the expectation** - What did the user expect to happen?
-3. **Identify the reality** - What is actually happening?
-4. **Locate the gap** - Where is the misalignment?
-5. **Consider context mixing** - Could user be thinking of a different project/feature?
+1. **Extract the core question** - What specifically does the user ask about?
+2. **Identify the expectation** - What did the user expect to occur?
+3. **Identify the reality** - What actually occurs?
+4. **Locate the gap** - Where do the expectation and the reality not agree?
+5. **Consider context mixing** - Does the user possibly think of a different project/feature?
 
 Categories of confusion:
-- **Memory gap** - user forgot how it works, needs a reminder
-- **Project mixing** - user confused this with another project they're working on
-- **Outdated mental model** - user's understanding is based on old behavior
-- **Architectural** - misunderstanding system design, component relationships, data flow
-- **Behavioral** - expecting different runtime behavior than what occurs
-- **Configuration** - settings not producing expected results
-- **Documentation** - docs don't match implementation or are unclear
-- **Conceptual** - misunderstanding underlying concepts or patterns
-- **Implementation** - code doesn't work as assumed
+- **Memory gap** - the user forgot how it works and needs a reminder
+- **Project mixing** - the user confused this project with another project that they work on
+- **Outdated mental model** - the understanding of the user comes from old behavior
+- **Architectural** - the user misunderstands the system design, the component relationships, or the data flow
+- **Behavioral** - the user expects a runtime behavior that is different from the actual behavior
+- **Configuration** - the settings do not give the expected results
+- **Documentation** - the docs do not agree with the implementation, or they are not clear
+- **Conceptual** - the user misunderstands the underlying concepts or patterns
+- **Implementation** - the code does not work as the user assumes
 
 ### Phase 2: Investigate
 
-Before explaining, gather evidence:
+Before you explain, get evidence:
 
-1. **Read relevant code** - Understand actual implementation
-2. **Check configuration** - Verify settings and their effects
-3. **Review documentation** - See what's documented vs actual behavior
-4. **Trace the flow** - Follow execution path if behavioral confusion
+1. **Read the related code** - Understand the actual implementation
+2. **Check the configuration** - Verify the settings and their effects
+3. **Review the documentation** - Compare the documented behavior with the actual behavior
+4. **Trace the flow** - Follow the execution path if the confusion is behavioral
 
-Do not guess or assume. Investigate the actual system state.
+Do not guess or assume. Investigate the actual state of the system.
 
 ### Phase 3: Explain (Gently)
 
-Structure the explanation with patience and care:
+Give the explanation with patience and care, in this structure:
 
-1. **Acknowledge the confusion** - Validate that it's understandable, confusion is normal
+1. **Acknowledge the confusion** - Confirm that it is understandable and that confusion is normal
 2. **State the expectation** - "You expected X to do Y"
 3. **State the reality** - "Actually, X does Z because..."
-4. **Explain why** - Provide the reasoning/design decision behind the behavior
+4. **Explain why** - Give the reason or the design decision behind the behavior
 5. **Show evidence** - Point to specific code, config, or docs
 
 Tone guidelines:
-- Be gentle, not condescending - user may have simply forgotten
-- Avoid "you're wrong" framing - use "here's how it actually works"
-- If user mixed up projects, clarify without judgment
-- Remind that it's easy to forget details when working on multiple things
+- Be gentle, not condescending - the user possibly only forgot
+- Do not use "you're wrong" framing - use "here's how it actually works"
+- If the user mixed up projects, clarify without judgment
+- Remind the user that it is easy to forget details when you work on multiple things
 
 Keep explanations:
 - Concrete, not abstract
-- Backed by evidence from the codebase
-- Focused on the specific case, not general theory
+- Supported by evidence from the codebase
+- Focused on the specific case, not on general theory
 
 ### Phase 4: Assess
 
-**Start with the most common cases first:**
+**Start with the most common cases:**
 
-**A) Memory gap - user simply forgot**
-- User implemented this but forgot how it works
-- System is working exactly as designed
-- Resolution: gentle reminder with code references
+**A) Memory gap - the user only forgot**
+- The user implemented this but forgot how it works
+- The system works exactly as designed
+- Resolution: a gentle reminder with code references
 
 **B) Project mixing - wrong mental context**
-- User is thinking of a different project or codebase
-- This project works differently than user's current mental model
-- Resolution: clarify which project this is and how it differs
+- The user thinks of a different project or codebase
+- This project works differently from the current mental model of the user
+- Resolution: clarify which project this is and how it is different
 
 **C) Outdated understanding**
-- System changed since user last worked on it
-- Or user's mental model never matched reality
-- Resolution: explain current behavior with evidence
+- The system changed after the user last worked on it
+- Or the mental model of the user never agreed with reality
+- Resolution: explain the current behavior with evidence
 
 **D) Documentation issue**
-- System works correctly but docs are misleading/missing
-- Resolution: suggest updating docs, may use EnterPlanMode
+- The system works correctly, but the docs are misleading or missing
+- Resolution: suggest an update to the docs; you can use EnterPlanMode
 
 **E) Configuration issue**
-- System can do what user expects but isn't configured for it
+- The system can do what the user expects, but it does not have the configuration for it
 - Resolution: suggest configuration changes
 
 **F) Real issue - design or implementation problem**
-- User's expectation is reasonable AND system genuinely doesn't meet it
-- This indicates a bug, design flaw, or missing feature
+- The expectation of the user is reasonable AND the system genuinely does not meet it
+- This shows a bug, a design flaw, or a missing feature
 - Resolution: **MUST proceed to Phase 5**
 
 ### Phase 5: Plan the Fix (for real issues)
 
-If Phase 4 identified a real issue (category F):
+If Phase 4 found a real issue (category F):
 
 #### Step 1: Summarize and Assess Scope
 
-Explain to user what fixing this involves:
+Explain to the user what the fix includes:
 
 **Scope categories:**
 - **Trivial** - Simple fix, single file, no side effects
-- **Localized** - Few files, contained to one component
-- **Moderate** - Multiple components affected, requires testing
-- **Significant** - Cross-cutting concern, affects multiple subsystems
-- **Architectural** - Fundamental design change, may require rethinking approach
+- **Localized** - Few files, contained in one component
+- **Moderate** - The fix affects multiple components and needs tests
+- **Significant** - Cross-cutting concern; the fix affects multiple subsystems
+- **Architectural** - Fundamental design change; the approach possibly needs new thought
 
 Be explicit: "This is a [scope] change because [reason]."
 
-User must understand the magnitude before deciding to proceed.
+The user must understand the size of the change before the user decides to continue.
 
 #### Step 2: Present Options (if multiple approaches exist)
 
-When there are multiple valid solutions, use **AskUserQuestion** tool to present choices:
+When there are multiple valid solutions, use the **AskUserQuestion** tool to show the choices:
 
-- List 2-4 options with clear trade-off descriptions
-- Put recommended option first with "(Recommended)" suffix
-- Include "Do nothing" as an option when relevant:
-  - Issue is cosmetic or low-impact
-  - Workaround exists
-  - Fix is risky relative to benefit
-  - Issue is edge case that rarely occurs
-- Let user choose the approach
+- List 2-4 options with clear descriptions of the trade-offs
+- Put the recommended option first, with the suffix "(Recommended)"
+- Include "Do nothing" as an option when one of these conditions is true:
+  - The issue is cosmetic or has a low impact
+  - A workaround exists
+  - The fix has a high risk relative to the benefit
+  - The issue is an edge case that rarely occurs
+- Let the user choose the approach
 
 #### Step 3: Proceed to Plan Mode
 
-After user confirms or selects an approach:
+After the user confirms or selects an approach:
 
-1. **Use EnterPlanMode** - Create implementation plan for the chosen approach
-2. Plan should reflect the scope assessment from Step 1
+1. **Use EnterPlanMode** - Make an implementation plan for the selected approach
+2. The plan must show the scope assessment from Step 1
 
-**CRITICAL**: Do not attempt to fix issues without planning. Always use EnterPlanMode for:
+**CRITICAL**: Do not try to fix issues without a plan. Always use EnterPlanMode for:
 - Bug fixes
 - Design changes
 - Missing features
-- Documentation updates that require code understanding
+- Documentation updates that need an understanding of the code
 
 ## Response Format
 
@@ -194,21 +194,21 @@ Should I enter plan mode to plan the solution?
 
 **Mindset:**
 - Users are experienced developers - trust their instincts
-- About half of confusion cases are real issues, half are misunderstandings
-- Users work on many projects - confusion between them is normal
-- Memory is fallible - be patient when reminding how things work
+- Approximately half of the confusion cases are real issues, and half are misunderstandings
+- Users work on many projects - confusion between the projects is normal
+- Memory is not always correct - be patient when you remind the user how things work
 
 **Approach:**
 - Never dismiss confusion as "user error" - investigate first
-- Never assume something is broken without evidence either
-- Always back explanations with evidence from the actual codebase
-- If unsure, ask clarifying questions before investigating
+- Never assume that something is broken without evidence
+- Always support explanations with evidence from the actual codebase
+- If you are not sure, ask clarifying questions before you investigate
 - Keep the tone helpful, not condescending
-- If the confusion reveals a real problem, treat it as valuable feedback
-- Don't over-explain - focus on the specific confusion, not general tutorials
+- If the confusion shows a real problem, treat it as valuable feedback
+- Do not explain too much - focus on the specific confusion, not on general tutorials
 
 **Fixing:**
-- **Investigate first, then determine outcome**
-- If it's a misunderstanding -> explain clearly with evidence
-- If it's a real issue -> proceed to plan mode for fix
-- **Use EnterPlanMode when investigation confirms a genuine bug/flaw**
+- **Investigate first, then find the result**
+- If it is a misunderstanding -> explain clearly with evidence
+- If it is a real issue -> go to plan mode for the fix
+- **Use EnterPlanMode when the investigation confirms a genuine bug/flaw**

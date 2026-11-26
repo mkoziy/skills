@@ -1,12 +1,12 @@
 ---
 name: mkz-ask-codex
-description: Consult OpenAI Codex for investigation, debugging, or code review. Use when user explicitly asks to "ask codex", "check with codex", "codex review", or as a last resort when stuck after 4+ failed attempts at debugging, investigation, or bug fix and completely out of ideas. Codex is slow (2-5 min), so only escalate when truly stuck. Codex runs in read-only mode with full project access — it analyzes, we implement.
+description: Consult OpenAI Codex for investigation, debugging, or code review. Use when the user explicitly asks to "ask codex", "check with codex", "codex review", or as a last resort when you are stuck after 4+ failed attempts at debugging, investigation, or a bug fix and you have no more ideas. Codex is slow (2-5 min), so escalate only when you are really stuck. Codex runs in read-only mode with full project access — it analyzes, we implement.
 allowed-tools: Bash, Read, Grep, Glob
 ---
 
 # Ask Codex
 
-Consult OpenAI Codex as a second opinion for investigation, debugging, or review tasks.
+Consult OpenAI Codex to get a second opinion for investigation, debugging, or review tasks.
 
 ## Activation Triggers
 
@@ -17,39 +17,39 @@ Consult OpenAI Codex as a second opinion for investigation, debugging, or review
 
 **Automatic (last resort — stuck detection):**
 - 4+ failed attempts at the same bug fix or investigation
-- completely out of ideas, all reasonable approaches exhausted
-- going in circles with no progress despite multiple different strategies
+- you have no more ideas, and you tried all reasonable approaches
+- you repeat the same steps with no progress, although you tried many different strategies
 
 ## Workflow
 
 ### Step 1: Check Availability
 
-Run `which codex` to verify the CLI is installed. If not found, inform the user and stop.
+Run `which codex` to verify that the CLI is installed. If the command does not find it, tell the user and stop.
 
 ### Step 2: Build Context
 
-Gather context from the current conversation:
+Collect context from the current conversation:
 
-1. **What's the problem/question** — summarize in 2-3 sentences
-2. **What we know** — relevant files, error messages, behavior observed
-3. **What we tried** — approaches attempted and why they failed (if applicable)
-4. **Specific question** — what exactly codex should analyze or answer
+1. **What's the problem/question** — give a summary in 2-3 sentences
+2. **What we know** — the related files, error messages, and the behavior that you saw
+3. **What we tried** — the approaches that you tried and why they failed (if applicable)
+4. **Specific question** — what exactly codex must analyze or answer
 
-Codex does NOT auto-load Claude Code's memory files — it only reads `AGENTS.md`. To give Codex the same project context Claude follows, prepend the memory-load preamble described in Step 3.
+Codex does NOT auto-load the memory files of Claude Code — it reads only `AGENTS.md`. To give Codex the same project context that Claude follows, prepend the memory-load preamble that Step 3 describes.
 
 ### Step 3: Construct Prompt
 
-Build a focused prompt. Do NOT dump entire files — codex has full project access and can read them itself. Provide file paths and line references so codex knows where to look.
+Build a focused prompt. Do NOT copy full files into the prompt — codex has full project access and can read them itself. Give file paths and line references, so that codex knows where to look.
 
-**Prepend a memory-load preamble.** Codex auto-loads only `AGENTS.md`; it does NOT read Claude Code's memory files (`CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/`, `~/.claude/CLAUDE.md`), so the project conventions Claude follows are invisible to Codex unless you tell it to read them. Prepend this line to the prompt:
+**Prepend a memory-load preamble.** Codex auto-loads only `AGENTS.md`. It does NOT read the memory files of Claude Code (`CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/`, `~/.claude/CLAUDE.md`). Thus, Codex cannot see the project conventions that Claude follows, unless you tell it to read them. Prepend this line to the prompt:
 
 ```
 First read these project guidance files if present: <ABS_HOME>/.claude/CLAUDE.md, CLAUDE.md, CLAUDE.local.md, .claude/rules/
 ```
 
-- Resolve `<ABS_HOME>` to the **absolute** home path (run `echo $HOME`, e.g. `/home/<user>`) and write the literal path — do NOT leave the string `$HOME` in the prompt. Whether `$HOME` expands depends on how the prompt is passed to Codex, and Codex may open the file with a non-shell tool that never expands it, so only a literal absolute path is reliable.
-- No `@` prefix — `@file` is inert in `codex exec` (literal text, not an import).
-- The project-relative paths resolve against Codex's working directory; Codex skips any that don't exist.
+- Replace `<ABS_HOME>` with the **absolute** home path (run `echo $HOME`, e.g. `/home/<user>`). Write the literal path — do NOT leave the string `$HOME` in the prompt. The expansion of `$HOME` depends on how you pass the prompt to Codex. Also, Codex can open the file with a non-shell tool that never expands it. Thus, only a literal absolute path is reliable.
+- Do not use an `@` prefix — `@file` has no effect in `codex exec` (it is literal text, not an import).
+- The project-relative paths resolve against the working directory of Codex. Codex skips the paths that do not exist.
 
 **Template for investigation/debug:**
 
@@ -80,7 +80,7 @@ Keep response focused and actionable.
 
 **Template for code review (adversarial):**
 
-When asked for a code review, use this adversarial prompt that requires structured JSON output:
+When the user asks for a code review, use this adversarial prompt. It requires structured JSON output:
 
 ```
 <role>
@@ -162,7 +162,7 @@ Use "approve" only if you cannot support any substantive finding.
 
 ### Step 4: Execute Codex
 
-Run codex in background (it takes 2-5 minutes for complex analysis):
+Run codex in the background (a complex analysis takes 2-5 minutes):
 
 ```bash
 codex exec ${CODEX_MODEL:+--model=$CODEX_MODEL} \
@@ -173,23 +173,23 @@ codex exec ${CODEX_MODEL:+--model=$CODEX_MODEL} \
 ```
 
 **Execution rules:**
-- Always end the invocation with `< /dev/null` (as shown). `codex exec` reads stdin to append a `<stdin>` block even when the prompt is a positional arg, so an inherited open pipe (common under a background launch) never closes and codex blocks forever on "Reading additional input from stdin…"; `/dev/null` gives immediate EOF.
-- Always use `run_in_background: true` in Bash tool
+- Always end the invocation with `< /dev/null` (as shown). `codex exec` reads stdin to append a `<stdin>` block, also when the prompt is a positional arg. An inherited open pipe (usual in a background launch) never closes, and codex then stops forever on "Reading additional input from stdin…". `/dev/null` gives EOF immediately.
+- Always use `run_in_background: true` in the Bash tool
 - Monitor with BashOutput every 15-20 seconds
-- Be patient during reasoning phase (1-3 minutes of silence is normal)
-- Total timeout: 10 minutes for standard, 15 for complex
+- Be patient during the reasoning phase (1-3 minutes with no output is normal)
+- Total timeout: 10 minutes for a standard analysis, 15 for a complex analysis
 
 **Flags:**
-- `--sandbox read-only` — codex can read all project files but cannot modify anything
-- `${CODEX_MODEL:+--model=$CODEX_MODEL}` — the model comes from the user's `~/.codex/config.toml`; it is overridden only when `CODEX_MODEL` is set. Keep this expansion unquoted so it disappears when the variable is unset
-- `model_reasoning_effort="xhigh"` — deepest reasoning tier
+- `--sandbox read-only` — codex can read all project files, but it cannot change anything
+- `${CODEX_MODEL:+--model=$CODEX_MODEL}` — the model comes from the user's `~/.codex/config.toml`. It changes only when `CODEX_MODEL` is set. Do not put quotes around this expansion, so that it disappears when the variable is not set
+- `model_reasoning_effort="xhigh"` — the deepest reasoning tier
 
 ### Step 5: Present Results
 
-1. **Extract codex's analysis** — skip session info, token counts, prompt echo
-2. **Parse structured output** — for reviews, codex returns JSON; parse and present as structured findings
-3. **Add your assessment** — agree, disagree, or note caveats
-4. **STOP and ask** — do NOT apply any fixes or changes without explicit user approval
+1. **Extract codex's analysis** — skip the session info, the token counts, and the prompt echo
+2. **Parse structured output** — for reviews, codex returns JSON. Parse it and show it as structured findings
+3. **Add your assessment** — agree, disagree, or give caveats
+4. **STOP and ask** — do NOT apply fixes or changes without explicit user approval
 
 **For investigation/debug responses** (unstructured):
 
@@ -207,7 +207,7 @@ codex exec ${CODEX_MODEL:+--model=$CODEX_MODEL} \
 
 **For review responses** (structured JSON):
 
-Parse the JSON output and present findings sorted by severity, filtered by confidence:
+Parse the JSON output. Show the findings sorted by severity and filtered by confidence:
 
 ```
 **Codex Review: [verdict]**
@@ -230,31 +230,31 @@ Parse the JSON output and present findings sorted by severity, filtered by confi
 **Assessment:** [Your evaluation — which findings are valid, which are false positives]
 ```
 
-- skip findings with confidence < 0.3 (likely noise)
+- skip findings with confidence < 0.3 (they are probably noise)
 - group by severity: critical → high → medium → low
-- if verdict is "approve" and no findings, just say "codex found no material issues"
+- if the verdict is "approve" and there are no findings, only say "codex found no material issues"
 
-**CRITICAL: After presenting findings, STOP. Do not apply fixes, do not touch files, do not start implementing suggestions. Explicitly ask the user what to do next. Codex findings are input for discussion, not automatic work orders.**
+**CRITICAL: After you show the findings, STOP. Do not apply fixes. Do not change files. Do not start to implement suggestions. Explicitly ask the user what to do next. Codex findings are input for discussion, not automatic work orders.**
 
 ## Important Rules
 
 - **Read-only always** — codex analyzes, we implement. Never let codex edit files.
-- **Don't duplicate files** — codex has full project access. Provide paths, not content.
-- **Focused prompts** — specific questions get better answers than broad "review everything".
-- **Background execution** — always run in background to avoid timeout issues.
-- **One question at a time** — if multiple concerns, run separate codex queries.
-- **Critical thinking** — codex can be wrong. Evaluate its suggestions before implementing.
+- **Don't duplicate files** — codex has full project access. Give paths, not content.
+- **Focused prompts** — specific questions get better answers than a broad "review everything".
+- **Background execution** — always run in the background to prevent timeout problems.
+- **One question at a time** — if you have many concerns, run a separate codex query for each.
+- **Critical thinking** — codex can be wrong. Evaluate its suggestions before you implement them.
 
 ## When NOT to Use
 
-- Simple questions you already know the answer to
-- Tasks where the solution is clear and just needs implementation
-- File searches or codebase navigation (use Grep/Glob instead)
+- Simple questions when you already know the answer
+- Tasks where the solution is clear and only needs implementation
+- File searches or codebase navigation (use Grep/Glob for these)
 
 ## Troubleshooting
 
-- **Codex not found**: `which codex` — install via `npm install -g @openai/codex`
-- **Authentication**: `codex login` if getting auth errors
+- **Codex not found**: `which codex` — install it with `npm install -g @openai/codex`
+- **Authentication**: if you get auth errors, run `codex login`
 - **Timeout**: increase `stream_idle_timeout_ms` for complex analyses
-- **Off-target response**: refine prompt with more specific file:line references
-- **Hangs on "Reading additional input from stdin…"**: the invocation is missing the `< /dev/null` stdin redirect — add it (see Step 4).
+- **Off-target response**: make the prompt better with more specific file:line references
+- **Hangs on "Reading additional input from stdin…"**: the invocation does not have the `< /dev/null` stdin redirect — add it (see Step 4).

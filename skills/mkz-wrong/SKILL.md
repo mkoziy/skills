@@ -1,22 +1,22 @@
 ---
 name: mkz-wrong
-description: Reset and re-evaluate when current approach isn't working. Use when user says "wrong", "this isn't working", "wrong approach", "start over", "try again", "bad direction", or when the current solution path has hit a dead end and needs a fresh perspective.
+description: Reset and evaluate again when the current approach does not work. Use when the user says "wrong", "this isn't working", "wrong approach", "start over", "try again", "bad direction", or when the current solution path has no way forward and needs a new perspective.
 allowed-tools: Read, Grep, Glob, EnterPlanMode, AskUserQuestion
 ---
 
 # Wrong — Reset and Re-evaluate
 
-The current approach isn't working as expected. Step back and re-examine the problem from the beginning.
+The current approach does not work as expected. Stop and examine the problem again from the beginning.
 
 ## Workflow
 
 ### Step 1: Re-analyze the Core Problem
 
-State the problem in clear, simple terms. What exactly are we trying to solve?
+State the problem in clear, simple words. What exactly do we try to solve?
 
 ### Step 2: Identify Missing Context
 
-Determine what additional information is needed about:
+Find out what more information is necessary about:
 - The existing codebase and its patterns
 - Performance requirements or constraints
 - Integration points with other systems
@@ -26,29 +26,29 @@ Determine what additional information is needed about:
 ### Step 3: Propose Fresh Approaches
 
 Suggest 2-3 alternative solutions that:
-- Follow project best practices and idioms
-- Match the existing code's style and architecture patterns
+- Follow the project's best practices and idioms
+- Agree with the style and architecture patterns of the existing code
 - Are maintainable and testable
 - Solve the exact problem without over-engineering
-- Don't use shortcuts or hacks
+- Do not use shortcuts or hacks
 
 ### Step 4: Explain Trade-offs
 
 For each proposed approach, briefly explain:
-- Why this approach fits the problem
-- What the main benefits and drawbacks are
-- How it integrates with the existing codebase
+- Why this approach is correct for the problem
+- What the main benefits and disadvantages are
+- How it connects with the existing codebase
 
 ### Step 5: Recommend the Best Path Forward
 
-Which approach is most appropriate and why?
+Which approach is the most appropriate, and why?
 
 ## Requirements
 
-- Solution must be production-ready, not a proof of concept
-- Code should be idiomatic and follow established patterns
-- Include comprehensive tests with edge cases
-- Provide complete, runnable code with no placeholders
-- Ensure the solution is maintainable
+- The solution must be ready for production, not a proof of concept
+- The code must be idiomatic and follow the established patterns
+- Include full tests with edge cases
+- Give complete code that runs, with no placeholders
+- Make sure that the solution is maintainable
 
-**Ask clarifying questions before proceeding.**
+**Ask clarifying questions before you continue.**

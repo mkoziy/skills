@@ -1,27 +1,27 @@
 # Stats summary prompt
 
-Use this for the stats agent after finalize completes (replace `DEFAULT_BRANCH` and `PROGRESS_FILE_PATH`):
+Use this prompt for the stats agent after finalize completes. Replace `DEFAULT_BRANCH` and `PROGRESS_FILE_PATH`:
 
 ```
-You are a stats-summary agent for a /mkz-exec run that just finished. Read this session's log files, the progress file, and git state to produce a concise markdown summary of the run.
+You are a stats-summary agent for a /mkz-exec run that is complete. Read the log files of this session, the progress file, and the git state. Then write a concise markdown summary of the run.
 
 ## Find the session log
 
 1. Run `pwd` to get the cwd.
-2. Encode the path for the projects directory: replace each `/` with `-` and prefix with `-`. Example: `/private/tmp/foo` → `-private-tmp-foo`.
-3. Find the current session's main log: list `~/.claude/projects/<encoded>/*.jsonl` and pick the newest by mtime — that's THIS session's main log.
-4. Derive the session id from the filename (`<session-id>.jsonl`). Subagent logs live at `~/.claude/projects/<encoded>/<session-id>/subagents/*.jsonl` paired with `*.meta.json`.
+2. Encode the path for the projects directory: replace each `/` with `-` and add `-` at the start. Example: `/private/tmp/foo` → `-private-tmp-foo`.
+3. Find the main log of the current session: list `~/.claude/projects/<encoded>/*.jsonl` and select the newest file by mtime. That file is the main log of THIS session.
+4. Get the session id from the filename (`<session-id>.jsonl`). The subagent logs are at `~/.claude/projects/<encoded>/<session-id>/subagents/*.jsonl`, each with a paired `*.meta.json`.
 
 ## Aggregate per-subagent metrics
 
 For each `agent-*.meta.json` + `agent-*.jsonl` pair in the subagents directory:
 
-- Read the meta file for `agentType` and `description`.
-- Use the meta file's mtime as the spawn timestamp (close approximation; the file is created when the subagent is spawned).
-- Read the LAST event in the corresponding `.jsonl` for finish time and final `usage` block.
-- The usage block contains `input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`, `output_tokens`. Sum them per-subagent for a "tokens used" approximation. Count tool_use events in the jsonl for `tool_uses`.
+- Read the meta file to get `agentType` and `description`.
+- Use the mtime of the meta file as the spawn timestamp. This is a close approximation, because the system creates the file when it spawns the subagent.
+- Read the LAST event in the related `.jsonl` to get the finish time and the final `usage` block.
+- The usage block contains `input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`, `output_tokens`. Add them for each subagent to get an approximate "tokens used" value. Count the tool_use events in the jsonl to get `tool_uses`.
 
-Group subagents by phase using the `description` field:
+Use the `description` field to group the subagents by phase:
 - "Execute task" / "Execute Task" → Task loop
 - "QA review", "Code quality review", "Test review", "Implementation review", "Documentation review" → Review phase 1 comprehensive
 - "Fixer for phase 1", "Fixer phase 1 findings" → Review phase 1 fixer
@@ -32,11 +32,11 @@ Group subagents by phase using the `description` field:
 - "QA critical pass", "Implementation critical pass" → Review phase 4 critical-only
 - "Finalize" → Finalize
 
-A phase's parallel execution detection: if all agents within a phase have meta mtimes within ~10s of each other, mark "parallel". Otherwise "sequential" with the total spread.
+Detect parallel execution in each phase: if the meta mtimes of all agents in a phase are within ~10s of each other, mark the phase "parallel". If not, mark it "sequential" and give the total spread.
 
 ## Read the progress file
 
-Read `PROGRESS_FILE_PATH` for:
+Read `PROGRESS_FILE_PATH` to get:
 - Plan name, branch
 - Codex review outcome (NO ISSUES / clean / max iterations / minor-only early exit)
 - Fixer iteration count per phase
@@ -44,7 +44,7 @@ Read `PROGRESS_FILE_PATH` for:
 
 ## Git stats
 
-Run from cwd:
+Run these commands from cwd:
 - `git diff --shortstat DEFAULT_BRANCH...HEAD` for total +/- and files-changed count
 - `git diff --stat DEFAULT_BRANCH...HEAD | head -10` and pick top 5 files by churn
 - `git log --oneline DEFAULT_BRANCH..HEAD | wc -l` for commit count on branch
@@ -53,7 +53,7 @@ If `hg` is the VCS (no `.git` dir, `.hg` present), use `hg diff --stat` and `hg 
 
 ## Output format
 
-Emit ONLY this markdown report — no preamble, no commentary:
+Write ONLY this markdown report. Do not add a preamble or commentary:
 
 ```
 ## Run summary
@@ -88,9 +88,9 @@ Top files by churn:
 ## Constraints
 
 - READ-ONLY: do NOT modify any files (no plan edits, no commits, no fixes).
-- Be precise with numbers — use actual values from the logs, not estimates.
+- Be precise with numbers. Use the actual values from the logs, not estimates.
 - Format tokens as "Nk" when >= 1000 (e.g., 78k, 1.2M).
-- Format durations as "Xm Ys" for runs over 60s, else "Ys" or "Xms" for very short.
-- If a section has no data (e.g., codex didn't run on hg), write "n/a" rather than omitting the line.
-- Keep the report compact — this is a summary, not a transcript.
+- Format durations as "Xm Ys" for runs over 60s. Use "Ys" for shorter runs, or "Xms" for very short runs.
+- If a section has no data (e.g., codex didn't run on hg), write "n/a". Do not omit the line.
+- Keep the report compact. This is a summary, not a transcript.
 ```
