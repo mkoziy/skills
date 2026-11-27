@@ -35,6 +35,7 @@ npx skills add mkoziy/skills --skill mkz-critique
 | [mkz-git-review](skills/mkz-git-review/SKILL.md) | Interactive diff annotation review — edit the diff, get feedback addressed in a loop. | 🟢 |
 | [mkz-pr](skills/mkz-pr/SKILL.md) | Comprehensive PR/issue review — architecture, tests, scope creep, drafts a review comment. | 🔴 |
 | [mkz-writing-style](skills/mkz-writing-style/SKILL.md) | Direct, brief technical writing style for tickets, PR descriptions, and review comments. | 🟢 |
+| [mkz-create-issue](skills/mkz-create-issue/SKILL.md) | Create a GitHub issue in a fixed format: TL;DR first, problem-focused body, verifiable acceptance criteria. | 🟡 |
 | [mkz-new](skills/mkz-new/SKILL.md) | Create a GitHub/GitLab/Gitea release with auto-versioning and generated release notes. | 🟡 |
 | [mkz-last-tag](skills/mkz-last-tag/SKILL.md) | Show commits since the last tag in a formatted table. | 🟡 |
 | [mkz-ask-codex](skills/mkz-ask-codex/SKILL.md) | Consult OpenAI Codex as a second opinion for investigation, debugging, or code review. | 🟢 |
