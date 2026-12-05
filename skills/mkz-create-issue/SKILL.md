@@ -19,11 +19,16 @@ For the writing style of the text, use `mkz-writing-style`.
    - Run `gh auth status`.
    - If one of these commands fails, tell the user and stop.
 2. **Collect.** From the conversation, find the area, the type (bug or enhancement), the known file paths, and the acceptance criteria. If you cannot fill TL;DR, Problem, or Acceptance criteria, ask the user with AskUserQuestion.
-3. **Dedupe.** Run `gh issue list --repo <repo> --state open --search "<key words>"`. If an open issue covers the same problem, tell the user and ask: comment on it or create a new issue.
-4. **Draft.** Write the body to a temp file with the template below. Write the TL;DR first.
-5. **Label.** Run `gh label list --repo <repo>`. Pick the labels that fit from this list. Use at least one type label if the repo has one. Never create a label.
-6. **Confirm.** Show the title, the labels, and the full body. Revise until the user confirms.
-7. **Create.** Run `gh issue create --repo <repo> --title "<title>" --label "<labels>" --body-file <tmpfile>`. Report the URL.
+3. **Verify.** Read the code behind every claim in Problem and in the fix section. Cite `file:line` for each claim.
+   - For each case that the issue cites, trace the actual flow: callers, state, config. Confirm that the case really fails.
+   - Fix each defect at its source. A general rule that catches many cases is a fallback: ask the owner before you put it in the issue.
+   - Mark a claim that you cannot check in the code as a hypothesis.
+   - This step is complete when every claim is cited or marked as a hypothesis. This includes claims that come from an audit or from another agent.
+4. **Dedupe.** Run `gh issue list --repo <repo> --state open --search "<key words>"`. If an open issue covers the same problem, tell the user and ask: comment on it or create a new issue.
+5. **Draft.** Write the body to a temp file with the template below. Write the TL;DR first.
+6. **Label.** Run `gh label list --repo <repo>`. Pick the labels that fit from this list. Use at least one type label if the repo has one. Never create a label.
+7. **Confirm.** Show the title, the labels, and the full body. Revise until the user confirms.
+8. **Create.** Run `gh issue create --repo <repo> --title "<title>" --label "<labels>" --body-file <tmpfile>`. Report the URL.
 
 ## Template
 
@@ -57,6 +62,7 @@ What this issue does not cover. Add a pointer to where that work is tracked.
 - **TL;DR** is the first section in every issue. A human who skims the list reads it. Write it in plain words, with no code, no file paths, and no unexplained acronyms.
 - **Body** describes the problem, not the plan. Pseudocode, data-flow diagrams, and design decisions go in the PR description or a plan file.
 - **Acceptance criteria** are testable. "Returns 403 for unauthorized requests" is testable. "Works correctly" is not.
+- **Self-contained**: the issue defines every label and term that it uses. Rename option names from a source report, such as `A1`, to words.
 - **Title** has the format `Area: short description`, in sentence case, with no period. Take the area names from the repo (for example the top-level packages or the existing issue titles).
 
 ## Example (bug)
