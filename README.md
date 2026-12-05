@@ -32,6 +32,7 @@ npx skills add mkoziy/skills --skill mkz-critique
 | [mkz-factory-arch-check](skills/mkz-factory-arch-check/SKILL.md) | Find architectural forks a goal implies that no ADR settles and offer `mkz-grill-with-docs` on them, so the factory planner doesn't stall asking. `disable-model-invocation: true`. | 🔴 |
 | [mkz-grill-with-docs](skills/mkz-grill-with-docs/SKILL.md) | Stress-test a plan or design through an interview, critique the settled decisions in a fresh subagent, and capture the resulting ADRs and glossary. | 🔴 |
 | [mkz-grilling](skills/mkz-grilling/SKILL.md) | Grill the user relentlessly about a plan, decision, or idea through a one-round-at-a-time design-tree interview. | 🔴 |
+| [mkz-improve-codebase-architecture](skills/mkz-improve-codebase-architecture/SKILL.md) | Survey a codebase for deepening opportunities, report ranked candidates, then grill the chosen one. Needs `codebase-design` and `domain-modeling`. `disable-model-invocation: true`. | 🔴 |
 | [mkz-git-review](skills/mkz-git-review/SKILL.md) | Interactive diff annotation review — edit the diff, get feedback addressed in a loop. | 🟢 |
 | [mkz-pr](skills/mkz-pr/SKILL.md) | Comprehensive PR/issue review — architecture, tests, scope creep, drafts a review comment. | 🔴 |
 | [mkz-writing-style](skills/mkz-writing-style/SKILL.md) | Direct, brief technical writing style for tickets, PR descriptions, and review comments. | 🟢 |
@@ -48,10 +49,13 @@ npx skills add mkoziy/skills --skill mkz-critique
 | [mkz-retro](skills/mkz-retro/SKILL.md) | Conduct a retrospective on a coding session, suggesting environment/process improvements. | 🔴 |
 | [mkz-md-copy](skills/mkz-md-copy/SKILL.md) | Format the final answer as markdown and copy it to the clipboard. | 🟢 |
 | [mkz-txt-copy](skills/mkz-txt-copy/SKILL.md) | Copy generated text content to the clipboard. | 🟢 |
+| [mkz-tdd](skills/mkz-tdd/SKILL.md) | Test-driven development: behavior tests at user-confirmed seams, vertical slices, red → green loop, mocking at system boundaries only. | 🟡 |
 | [mkz-thermo-nuclear-code-quality-review](skills/mkz-thermo-nuclear-code-quality-review/SKILL.md) | Extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth. | 🟢 |
 | [mkz-writing-for-agents](skills/mkz-writing-for-agents/SKILL.md) | Writing documents for agents — use when creating/editing skills or modifying AGENTS.md/CLAUDE.md. | 🟢 |
 
-All skills except `mkz-critique` and `mkz-thermo-nuclear-code-quality-review` are ported from [umputun/cc-thingz](https://github.com/umputun/cc-thingz), flattened out of its per-plugin layout (`plugins/<plugin>/skills/<skill>/`) into the single-tier `skills/<skill>/` layout skills.sh expects, with plugin-only mechanics (`${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}`) rewritten to resolve relative to each skill's own directory. `mkz-make` additionally had its `plan-review` custom subagent (`Task(subagent_type=plan-review)`, a Claude Code plugin-only mechanism skills.sh doesn't support) turned into a plain prompt file (`references/agents/plan-review.txt`) launched through a `general-purpose` subagent — the same pattern `mkz-exec`'s specialist reviewers already used.
+All skills except `mkz-critique`, `mkz-improve-codebase-architecture`, `mkz-tdd`, and `mkz-thermo-nuclear-code-quality-review` are ported from [umputun/cc-thingz](https://github.com/umputun/cc-thingz), flattened out of its per-plugin layout (`plugins/<plugin>/skills/<skill>/`) into the single-tier `skills/<skill>/` layout skills.sh expects, with plugin-only mechanics (`${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}`) rewritten to resolve relative to each skill's own directory. `mkz-make` additionally had its `plan-review` custom subagent (`Task(subagent_type=plan-review)`, a Claude Code plugin-only mechanism skills.sh doesn't support) turned into a plain prompt file (`references/agents/plan-review.txt`) launched through a `general-purpose` subagent — the same pattern `mkz-exec`'s specialist reviewers already used.
+
+`mkz-improve-codebase-architecture` and `mkz-tdd` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills): [improve-codebase-architecture](https://github.com/mattpocock/skills/blob/main/docs/engineering/improve-codebase-architecture.md) and [tdd](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/tdd/SKILL.md).
 
 One plugin-only piece didn't survive the port and isn't included:
 
